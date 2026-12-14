@@ -125,7 +125,7 @@
   async function navigate(href, push, label) {
     if (navBusy) return;
     navBusy = true;
-    const fx = document.documentElement.classList.contains("fx") && window.TMfx;
+    const fx = document.documentElement.classList.contains("fx") && !document.documentElement.classList.contains("calm") && window.TMfx;
     try {
       const htmlP = fetch(href, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
       if (fx) await TMfx.cover(label); else await new Promise(r => setTimeout(r, 60));
@@ -414,7 +414,11 @@
     state.lang = pickLang(s.defaultLang);
     initPixel(s.metaPixelId);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.documentElement.classList.toggle("fx", s.effects !== false && !reduce);
+    // Effects stay on even when the phone asks for reduced motion ("Reduce motion" on iPhone,
+    // "Remove animations" on Android): typing, the marquee and text fade-ins are kept, and only
+    // the big movements (floating, tilting, page curtains, lava) are switched off via .calm.
+    document.documentElement.classList.toggle("fx", s.effects !== false);
+    document.documentElement.classList.toggle("calm", reduce);
     setLang(state.lang);
     document.body.classList.add("ready");
   }

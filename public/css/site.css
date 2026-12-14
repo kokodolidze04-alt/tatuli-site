@@ -415,9 +415,6 @@ body { position: relative; isolation: isolate; }
 }
 /* very narrow phones: keep the full name visible */
 @media (max-width: 360px) { #sound-btn { display: none; } }
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-}
 
 /* ---------- lava lamp background: 4 big soft blobs that drift and change shape ---------- */
 .fx-lava { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; display: none; }
@@ -525,7 +522,19 @@ body { position: relative; isolation: isolate; }
   .social { width: 42px; height: 42px; }
   .direct a.row { padding: 10px 0; }
 
+  /* hero: on phones the headline and buttons are enough; the subtitle is left out */
+  .hero .lead { display: none; }
+
   /* footer */
   .site-footer { padding: 26px 0 22px; gap: 14px; }
   .site-footer p { font-size: .86rem; margin-top: 4px; }
 }
+
+/* ---------- reduced motion (html.calm): keep typing, fades and the marquee; drop big movement ---------- */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.calm .fx-lava, .calm .fx-glow, .calm .stage::after { display: none !important; }
+.calm .stage::before, .calm .fan .ph-frame, .calm .ph-screen::after, .calm .cta-band::before { animation: none !important; }
+.calm .rv, .calm .fx-words .bw { transform: none !important; filter: none !important; }
+.calm .hero .sig, .calm .hero .actions { animation-name: fade-in; }
+@keyframes fade-in { from { opacity: 0; } }
+.calm .marquee-track { animation-duration: 55s; }

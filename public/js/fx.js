@@ -1,5 +1,5 @@
-/* Motion layer. Runs only when effects are on (admin setting) and the visitor
-   hasn't asked for reduced motion. The page works fully without it. */
+/* Motion layer. Runs when effects are on (admin setting). If the visitor asked for reduced
+   motion, only the gentle text effects and the marquee run. The page works fully without it. */
 (function () {
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -205,7 +205,7 @@
   // ================= mouse: hero 3D, tilting phones and cards, magnetic buttons =================
   function heroTilt() {
     const hero = document.querySelector(".hero"), fan = document.querySelector(".fan"), stage = document.querySelector(".stage");
-    if (!hero || !fan || hero.dataset.fx || !finePointer) return;
+    if (!hero || !fan || hero.dataset.fx || !finePointer || reduce) return;
     hero.dataset.fx = "1";
     let tx = 0, ty = 0, cx = 0, cy = 0, running = false;
     const tick = () => {
@@ -226,7 +226,7 @@
     hero.addEventListener("mouseleave", () => { tx = ty = 0; kick(); });
   }
   function tilt(selector, max) {
-    if (!finePointer) return;
+    if (!finePointer || reduce) return;
     document.querySelectorAll(selector).forEach(card => {
       if (card.dataset.fxTilt) return; card.dataset.fxTilt = "1";
       card.addEventListener("mousemove", e => {
