@@ -74,11 +74,17 @@ p { margin: 0; }
 .menu-btn { display: none; }
 
 /* ---------- hero ---------- */
-.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; min-height: calc(92vh - 70px); padding-block: 40px 70px; }
+.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; align-items: center; min-height: calc(92vh - 70px); padding-block: 40px 70px; }
+.hero-head { grid-column: 1 / -1; min-width: 0; }
+.hero-text { min-width: 0; }
 .hero .sig { font-weight: 500; color: var(--mute); margin-bottom: 22px; }
 .hero .sig b { color: var(--ink); font-weight: 600; }
-.hero h1 { max-width: 13ch; }
-.hero .lead { margin-top: 26px; }
+.hero h1 { max-width: none; }
+/* headlines sized by JS to sit on one line (falls back to wrapping on narrow screens) */
+h1.fit, h2.fit { white-space: nowrap; }
+h1.fit.wrapped, h2.fit.wrapped { white-space: normal; overflow-wrap: break-word; }
+h1, h2, h3 { overflow-wrap: break-word; }
+.hero .lead { margin-top: 0; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 
 .stage { position: relative; width: 100%; max-width: 640px; justify-self: center; aspect-ratio: 10 / 9; container-type: inline-size; }
@@ -175,7 +181,7 @@ section { padding-block: 100px; }
 .about p { margin-top: 20px; font-size: 1.12rem; max-width: 58ch; }
 
 .cta-band { background: var(--ink); color: var(--paper); border-radius: var(--r-lg); padding: 72px 56px; display: flex; justify-content: space-between; align-items: center; gap: 30px; flex-wrap: wrap; }
-.cta-band h2 { max-width: 16ch; }
+.cta-band h2 { max-width: 100%; flex: 1 1 0; min-width: 0; }
 .cta-band .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .cta-band .btn:hover { background: var(--accent-2); border-color: var(--accent-2); }
 
@@ -315,13 +321,6 @@ section { padding-block: 100px; }
 .fx-curtain-title::after { content: ""; display: inline-block; width: .08em; height: .9em; margin-left: .06em; vertical-align: -.08em; background: var(--accent-2); animation: blink .8s steps(1) infinite; }
 .fx-curtain-sub { margin-top: 14px; font-size: clamp(1rem, 1.6vw, 1.3rem); opacity: .7; min-height: 1.6em; }
 .fx-curtain-sub:empty { display: none; }
-.fx-enter { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; animation: fade-up .6s cubic-bezier(.2,.8,.2,1) both; }
-.fx-enter[hidden] { display: none; }
-.fx-enter button { min-height: 52px; padding: 0 28px; border-radius: 999px; font: 600 1rem/1 var(--body); cursor: pointer;
-  border: 1.5px solid color-mix(in srgb, var(--paper) 40%, transparent); background: transparent; color: var(--paper); transition: background .2s, color .2s, border-color .2s; }
-.fx-enter .fx-enter-sound { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-.fx-enter button:hover { background: var(--accent-2); border-color: var(--accent-2); color: var(--ink); }
-.fx-enter button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* soft light that follows the mouse */

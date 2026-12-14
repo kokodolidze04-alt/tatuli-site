@@ -32,7 +32,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
-      master = ctx.createGain(); master.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = 2.2; master.connect(ctx.destination);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -89,15 +89,15 @@
     click() { tone(900, 520, 0.07, "sine", 1); noise(0.03, 3000, 2000, 2, 0.18); },
     soft() { tone(660, 440, 0.06, "sine", 0.7); },
     toggle(on) { on ? (tone(520, 520, 0.05, "sine", 0.8), tone(780, 780, 0.07, "sine", 0.8, 0.06)) : (tone(780, 780, 0.05, "sine", 0.8), tone(520, 520, 0.07, "sine", 0.8, 0.06)); },
-    hover() { tone(1500, 1200, 0.03, "sine", 0.3); },
+    hover() { tone(1300, 1050, 0.04, "sine", 0.7); },
     // typewriter key: short bright click + soft body
     type() {
       const f = 2600 + Math.random() * 1600;
-      noise(0.028, f, f * 0.8, 1.4, 0.55);
-      tone(170 + Math.random() * 40, 120, 0.035, "sine", 0.35);
+      noise(0.03, f, f * 0.8, 0.9, 0.9);
+      tone(190 + Math.random() * 40, 130, 0.04, "triangle", 0.9);
     },
     // space bar / line end: slightly deeper
-    typeSpace() { noise(0.04, 1500, 1100, 1.2, 0.45); tone(130, 90, 0.05, "sine", 0.35); },
+    typeSpace() { noise(0.045, 1500, 1100, 0.9, 0.8); tone(140, 95, 0.055, "triangle", 0.9); },
     whoosh() { noise(0.55, 350, 2600, 0.8, 0.5, 0, 0.18); },
     whooshOut() { noise(0.5, 2400, 300, 0.8, 0.42, 0, 0.12); },
     enter() { tone(392, 392, 0.12, "sine", 0.7); tone(523, 523, 0.12, "sine", 0.7, 0.09); tone(784, 784, 0.3, "sine", 0.6, 0.18); },
@@ -404,6 +404,29 @@
     setLang(state.lang);
     document.body.classList.add("ready");
   }
+
+  // ---------- headlines: shrink to fit on one line ----------
+  const FIT_SEL = "h1, .sec-head h2, .cta-band h2, .about h2, .direct h3";
+  function fitHeadlines() {
+    document.querySelectorAll(FIT_SEL).forEach(el => {
+      el.classList.add("fit"); el.classList.remove("wrapped");
+      el.style.fontSize = "";
+      const max = parseFloat(getComputedStyle(el).fontSize);
+      const min = el.tagName === "H1" ? 30 : 24;
+      const avail = el.clientWidth;
+      // measure the real text (typing effect hides letters but keeps their width)
+      const need = el.scrollWidth;
+      if (need <= avail) return;
+      const size = Math.floor(max * (avail / need) * 0.98);
+      if (size >= min) el.style.fontSize = size + "px";
+      else { el.style.fontSize = ""; el.classList.add("wrapped"); }
+    });
+  }
+  let fitTimer = 0;
+  const queueFit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHeadlines, 60); };
+  document.addEventListener("tm:render", () => { fitHeadlines(); queueFit(); });
+  addEventListener("resize", queueFit);
+  if (document.fonts) document.fonts.ready.then(queueFit);
 
   window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
 })();

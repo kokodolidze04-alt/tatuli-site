@@ -59,48 +59,15 @@
       <div class="fx-curtain-inner">
         <p class="fx-curtain-title"></p>
         <p class="fx-curtain-sub"></p>
-        <div class="fx-enter" hidden>
-          <button type="button" class="fx-enter-sound" data-sound="none"></button>
-          <button type="button" class="fx-enter-quiet" data-sound="none"></button>
-        </div>
       </div>
     </div>`;
   const p1 = curtain.querySelector(".p1"), p2 = curtain.querySelector(".p2");
   const titleEl = curtain.querySelector(".fx-curtain-title"), subEl = curtain.querySelector(".fx-curtain-sub");
-  const enterBox = curtain.querySelector(".fx-enter");
   const CURVE_IN = "50% 50% 0 0 / 22vh 22vh 0 0", CURVE_OUT = "0 0 50% 50% / 0 0 22vh 22vh";
-
-  const firstVisit = !reduce && !sessionStorage.getItem("tm_intro");
-  if (firstVisit) {
-    curtain.classList.add("intro", "covered");
-    document.body.appendChild(curtain);
-    setTextReady(false);
-  }
-
-  async function intro() {
-    const c = TM.state.content, t = TM.t, ka = TM.state.lang === "ka";
-    await wait(250);
-    await typeText(titleEl, t(c.site.name), 70);
-    await typeText(subEl, t(c.site.role), 28);
-    enterBox.querySelector(".fx-enter-sound").textContent = ka ? "შესვლა ხმით" : "Enter with sound";
-    enterBox.querySelector(".fx-enter-quiet").textContent = ka ? "უხმოდ" : "Without sound";
-    enterBox.hidden = false;
-    enterBox.querySelector(".fx-enter-sound").focus({ preventScroll: true });
-    const withSound = await new Promise(res => {
-      enterBox.querySelector(".fx-enter-sound").onclick = () => res(true);
-      enterBox.querySelector(".fx-enter-quiet").onclick = () => res(false);
-    });
-    sessionStorage.setItem("tm_intro", "1");
-    TM.Sound.unlock();
-    TM.setMuted(!withSound);
-    if (withSound) setTimeout(() => sound("enter"), 60);
-    enterBox.hidden = true;
-    await reveal(true);
-  }
 
   async function cover(label) {
     setTextReady(false);
-    titleEl.textContent = ""; subEl.textContent = ""; enterBox.hidden = true;
+    titleEl.textContent = ""; subEl.textContent = "";
     curtain.className = "fx-curtain";
     document.body.appendChild(curtain);
     const main = document.querySelector("main");
@@ -293,7 +260,6 @@
     magnetic(); progress();
     if (!run.started) {
       run.started = true;
-      if (curtain.classList.contains("intro")) intro().catch(() => { curtain.remove(); setTextReady(true); });
       // safety: never leave text hidden if something went wrong
       setTimeout(() => { if (!curtain.isConnected) setTextReady(true); }, 5000);
     }
