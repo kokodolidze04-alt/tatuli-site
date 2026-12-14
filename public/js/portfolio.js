@@ -21,6 +21,8 @@ TM.boot("portfolio", function render() {
         ${t(p.result) ? `<span class="result">${esc(t(p.result))}</span>` : ""}
       </div>
     </div>`).join("");
+  const cta = document.querySelector(".page-cta");
+  if (cta) cta.hidden = !t(c.portfolio.ctaTitle);   // older content files have no closing CTA text
   wirePhones(document);
   if (!window.__tmViewed) { window.__tmViewed = true; track("ViewContent", { content_name: "portfolio" }); }
 });

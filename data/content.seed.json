@@ -203,8 +203,8 @@
           },
           {
             "title": {
-              "ka": "სწორი მიდგომა კომპანიისთვის",
-              "en": "The right approach for your company"
+              "ka": "Pixel და გასაგები ანგარიში",
+              "en": "Pixel setup and clear reporting"
             },
             "text": {
               "ka": "Pixel-ის და კონვერსიების გამართვა და გასაგები ანგარიში: რა დაჯდა და რა მოიტანა.",
@@ -287,6 +287,14 @@
       "ka": "პროექტები ბრენდებისთვის: ვიდეოები ისე, როგორც სოციალურ ქსელში გამოჩნდა.",
       "en": "Projects for brands: videos as they appeared on social media."
     },
+    "ctaTitle": {
+      "ka": "გინდა შენს ბრენდსაც ასე უყურებდნენ?",
+      "en": "Want people to watch your brand like this?"
+    },
+    "ctaButton": {
+      "ka": "დავიწყოთ პროექტი",
+      "en": "Start a project"
+    },
     "categories": [
       {
         "id": "content",
@@ -357,8 +365,12 @@
       "en": "Couldn't send. Try again or email me directly."
     },
     "directTitle": {
-      "ka": "სოციალური ქსელები",
-      "en": "Social media"
+      "ka": "პირდაპირ დამიკავშირდი",
+      "en": "Reach me directly"
+    },
+    "labelPhone": {
+      "ka": "ტელეფონი",
+      "en": "Phone"
     }
   },
   "projects": [

@@ -1,11 +1,14 @@
 TM.boot("contact", function () {
-  const { t, esc, state, Sound, track, socialIcons } = TM, c = state.content, k = c.contact, s = c.site;
+  const { t, esc, state, Sound, track, socialIcons, phoneInfo } = TM, c = state.content, k = c.contact, s = c.site;
 
-  const rows = [];
+  // quickest ways to reach Tatuli first: phone and WhatsApp (only when filled in), then email
+  const rows = [], pi = phoneInfo(s);
+  if (pi.whatsapp) rows.push(`<a class="row" href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp<span>${esc(s.whatsapp)}</span></a>`);
+  if (pi.phone) rows.push(`<a class="row" href="${esc(pi.phone.href)}">${esc(t(k.labelPhone) || "Phone")}<span>${esc(pi.phone.label)}</span></a>`);
   if (s.email) rows.push(`<a class="row" href="mailto:${esc(s.email)}">${esc(t(k.labelEmail))}<span>${esc(s.email)}</span></a>`);
   document.getElementById("direct").innerHTML = `
     <h3>${esc(t(k.directTitle))}</h3>
-    <div class="socials">${socialIcons(s.socials)}</div>
+    ${socialIcons(s.socials) ? `<div class="socials">${socialIcons(s.socials)}</div>` : ""}
     ${rows.join("")}`;
 
   const form = document.getElementById("form");

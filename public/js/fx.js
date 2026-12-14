@@ -128,8 +128,10 @@
   }
 
   // ================= text: typing for headings, word-by-word for the rest =================
-  const TYPE_SEL = ".hero h1, .page-head h1, .sec-head h2, .cta-band h2, .about h2, .track h3, .direct h3";
-  const WORDS_SEL = ".hero .sig, .lead, .track li b, .track li span, .steps b, .steps span, .about p, .work-meta .client, .work-meta .title, .field label, .direct a.row, .site-footer p";
+  // Only the page's main headline is typed. Section headings appear word by word the moment
+  // they scroll into view, so a visitor scrolling fast never sees an empty heading or CTA.
+  const TYPE_SEL = ".hero h1, .page-head h1";
+  const WORDS_SEL = ".sec-head h2, .cta-band h2, .about h2, .track h3, .direct h3, .hero .sig, .lead,.track li b, .track li span, .steps b, .steps span, .about p, .work-meta .client, .work-meta .title, .field label, .direct a.row, .site-footer p";
 
 
   function prepTyping(el) {

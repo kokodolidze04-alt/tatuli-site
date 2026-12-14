@@ -239,7 +239,9 @@
         </div>
         <div class="foot-links">
           ${c.site.email ? `<a href="mailto:${esc(c.site.email)}">${esc(c.site.email)}</a>` : ""}
-          ${(c.site.socials || []).filter(s => s.url).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("")}
+          ${(() => { const pi = phoneInfo(c.site); return (pi.phone ? `<a href="${esc(pi.phone.href)}">${esc(pi.phone.label)}</a>` : "")
+              + (pi.whatsapp ? `<a href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp</a>` : ""); })()}
+          ${(c.site.socials || []).filter(realSocial).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("")}
         </div>
         <div class="foot-bottom">
           <p class="foot-note">© ${new Date().getFullYear()} ${esc(t(c.site.name))}. ${esc(t(ui.footerNote))}</p>
@@ -267,6 +269,18 @@
     document.dispatchEvent(new CustomEvent("tm:render"));
   }
 
+  // ---------- contact details: hide unfilled placeholders (e.g. "+995 5XX…", "https://instagram.com/") ----------
+  const realSocial = x => x && /^https?:\/\/[^/]+\/.+/.test(String(x.url || "").trim());
+  function phoneInfo(site) {
+    const raw = String((site && site.phone) || "").trim();
+    const wa = String((site && site.whatsapp) || "").replace(/\D/g, "");
+    const digits = raw.replace(/[^\d+]/g, "");
+    return {
+      phone: raw && !/x/i.test(raw) && digits.replace(/\D/g, "").length >= 6 ? { label: raw, href: "tel:" + digits } : null,
+      whatsapp: wa.length >= 8 ? { label: "WhatsApp", href: "https://wa.me/" + wa } : null,
+    };
+  }
+
   // ---------- social icons ----------
   const SOCIAL = {
     facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/></svg>',
@@ -276,7 +290,7 @@
     linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>',
   };
   function socialIcons(list) {
-    return (list || []).filter(x => x.url).map(x => {
+    return (list || []).filter(realSocial).map(x => {
       const key = (x.icon || x.label || "").toLowerCase();
       return `<a class="social" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.label)}" title="${esc(x.label)}">${SOCIAL[key] || esc((x.label || "?").charAt(0))}</a>`;
     }).join("");
@@ -442,5 +456,5 @@
   addEventListener("resize", queueFit);
   if (document.fonts) document.fonts.ready.then(queueFit);
 
-  window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
+  window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, phoneInfo, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
 })();
