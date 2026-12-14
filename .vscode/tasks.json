@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Tatuli site",
+      "type": "shell",
+      "command": "python3 server.py",
+      "options": { "env": { "ADMIN_PASSWORD": "${input:adminPassword}" } },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "adminPassword",
+      "type": "promptString",
+      "description": "Admin password (8+ chars; used only on the very first run, leave empty afterwards)",
+      "password": true
+    }
+  ]
+}

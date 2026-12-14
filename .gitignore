@@ -3,3 +3,5 @@ data/messages.json
 data/admin.json
 uploads/
 __pycache__/
+data/mail.json
+.claude/

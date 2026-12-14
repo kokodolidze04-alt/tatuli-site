@@ -16,7 +16,7 @@
     client: "კლიენტი / ბრენდი", category: "კატეგორია", platform: "სოციალური ქსელი (მოქაფის ტიპი)", handle: "ანგარიშის სახელი (@)",
     caption: "პოსტის ტექსტი ეკრანზე", result: "შედეგი (მაგ. 120K ნახვა) — ცარიელი არ გამოჩნდება", video: "ვიდეო (9:16)", poster: "გარეკანის ფოტო",
     featured: "მთავარ გვერდზე გამოჩნდეს",
-    labelName: "ველი: სახელი", labelCompany: "ველი: კომპანია", labelEmail: "ველი: ელ-ფოსტა", labelPhone: "ველი: ტელეფონი",
+    labelFirstName: "ველი: სახელი", labelLastName: "ველი: გვარი", icon: "იკონა", labelName: "ველი: სახელი", labelCompany: "ველი: კომპანია", labelEmail: "ველი: ელ-ფოსტა", labelPhone: "ველი: ტელეფონი",
     labelService: "ველი: სერვისი", labelBudget: "ველი: ბიუჯეტი", labelMessage: "ველი: შეტყობინება",
     serviceOptions: "სერვისის ვარიანტები", budgetOptions: "ბიუჯეტის ვარიანტები", send: "გაგზავნის ღილაკი", sending: "იგზავნება…",
     success: "წარმატების ტექსტი", errorRequired: "შეცდომა: ცარიელი ველები", errorGeneric: "შეცდომა: ვერ გაიგზავნა", directTitle: "პირდაპირი კონტაქტის სათაური",
@@ -31,13 +31,13 @@
     { id: "portfolio", title: "პორტფოლიოს გვერდი", path: "portfolio" },
     { id: "contact", title: "საკონტაქტო გვერდი", path: "contact" },
     { id: "ui", title: "ღილაკები და წარწერები", path: "ui" },
-    { id: "settings", title: "ხმა, ფერები, Meta" },
+    { id: "settings", title: "მეილი, ხმა, ფერები, Meta" },
     { id: "messages", title: "შეტყობინებები" },
   ];
   const bi = () => ({ ka: "", en: "" });
   const TEMPLATES = {
     projects: () => ({ id: "p" + Date.now().toString(36), client: bi(), title: bi(), category: "content", platform: "reels", handle: "@", caption: bi(), result: bi(), video: "", poster: "", featured: false }),
-    socials: () => ({ label: "", url: "" }),
+    socials: () => ({ icon: "instagram", label: "", url: "" }),
     tracks: () => ({ id: "brand", title: bi(), lead: bi(), items: [{ title: bi(), text: bi() }] }),
     items: () => ({ title: bi(), text: bi() }),
     process: () => ({ title: bi(), text: bi() }),
@@ -191,6 +191,7 @@
     }
     if (MEDIA_KEYS.test(key)) return parent.append(mediaField(obj, key));
     if (key === "platform") return parent.append(selectField(obj, key, PLATFORMS));
+    if (key === "icon") return parent.append(selectField(obj, key, [["facebook", "Facebook"], ["instagram", "Instagram"], ["tiktok", "TikTok"], ["behance", "Behance"], ["linkedin", "LinkedIn"]]));
     if (key === "category") return parent.append(selectField(obj, key, (draft.portfolio.categories || []).map(c => [c.id, c.label.ka || c.id])));
     if (key === "id" && obj.items) return parent.append(selectField(obj, key, [["brand", "ბრენდი (ვარდისფერი)"], ["ads", "რეკლამა (ლურჯი)"]]));
     return parent.append(el("div", { class: "f" }, el("span", { class: "lab" }, label(key)), textInput(obj, key)));
@@ -208,6 +209,12 @@
     sound.append(el("div", { class: "f" }, el("span", { class: "lab" }, "ხმის სიძლიერე"),
       el("div", { class: "color-row" }, vol, volTxt, el("button", { type: "button", class: "mini", "data-sound": "none", onclick: () => TM.Sound.click() }, "მოსმენა"))));
     sound.append(el("p", { class: "hint" }, "ვიზიტორს ზედა მენიუში აქვს ღილაკი, რომლითაც ხმას თავისთვის გამორთავს."));
+
+    const motion = el("div", { class: "card" }, el("h2", {}, "ანიმაციები და ეფექტები"));
+    if (s.effects === undefined) s.effects = true;
+    renderValue(motion, s, "effects");
+    motion.querySelector(".check").lastChild.textContent = "ეფექტები ჩართულია (3D ტელეფონები, კურსორი, მორბენალი ზოლი, გამოჩენის ანიმაციები)";
+    motion.append(el("p", { class: "hint" }, "ვინც ტელეფონში „Reduce motion“ აქვს ჩართული, ეფექტებს ავტომატურად ვერ დაინახავს."));
 
     const look = el("div", { class: "card" }, el("h2", {}, "ფერები და ენა"));
     [["accent", "ძირითადი ფერი (რეკლამის მიმართულება, ღილაკები)"], ["accent2", "მეორე ფერი (ბრენდის მიმართულება)"]].forEach(([k, txt]) => {
@@ -229,6 +236,33 @@
     check();
     meta.append(el("div", { class: "f" }, el("span", { class: "lab" }, "Pixel ID"), px, pxState));
 
+    const mail = el("div", { class: "card" }, el("h2", {}, "საკონტაქტო ფორმა → ელ-ფოსტა"));
+    mail.append(el("p", { class: "hint" }, "აქედან იგზავნება ფორმის წერილები თათულის მეილზე. Gmail-ისთვის: სერვერი smtp.gmail.com, პორტი 465, ლოგინი = Gmail მისამართი, პაროლი = Google-ის „App password“ (myaccount.google.com → Security → App passwords). ჩვეულებრივი პაროლი არ იმუშავებს. პაროლი მხოლოდ სერვერზე ინახება და საიტზე არ ჩანს."));
+    const mf = { to: el("input", { type: "text", placeholder: "tatuli@gmail.com" }), host: el("input", { type: "text", placeholder: "smtp.gmail.com" }),
+      port: el("input", { type: "number", placeholder: "465" }), user: el("input", { type: "text", placeholder: "you@gmail.com" }),
+      password: el("input", { type: "password", autocomplete: "new-password" }) };
+    const mstate = el("small", {});
+    [["to", "ვის მოუვიდეს წერილები"], ["host", "SMTP სერვერი"], ["port", "პორტი"], ["user", "ლოგინი (საიდან გაიგზავნოს)"], ["password", "App password"]]
+      .forEach(([k2, txt]) => mail.append(el("div", { class: "f pw" }, el("span", { class: "lab" }, txt), mf[k2])));
+    mail.append(mstate);
+    api("GET", "/api/admin/mail").then(m => {
+      mf.to.value = m.to || ""; mf.host.value = m.host || "smtp.gmail.com"; mf.port.value = m.port || 465; mf.user.value = m.user || "";
+      mf.password.placeholder = m.hasPassword ? "შენახულია (შესაცვლელად ჩაწერე ახალი)" : "";
+      mstate.textContent = m.ready ? "✓ მეილის გაგზავნა ჩართულია" : "მეილის გაგზავნა ჯერ არ არის გამართული: შეტყობინებები მხოლოდ აქ, „შეტყობინებებში“ ინახება.";
+    }).catch(() => {});
+    mail.append(el("div", { class: "msg-acts", style: "display:flex;gap:8px;margin-top:12px" },
+      el("button", { type: "button", class: "btn", onclick: async () => {
+        try {
+          const r = await api("POST", "/api/admin/mail", { to: mf.to.value, host: mf.host.value, port: mf.port.value, user: mf.user.value, password: mf.password.value });
+          mf.password.value = ""; toast("მეილის პარამეტრები შენახულია");
+          mstate.textContent = r.ready ? "✓ მეილის გაგზავნა ჩართულია" : "აკლია: სერვერი, ლოგინი, პაროლი ან მიმღები.";
+        } catch (e) { toast("ვერ შეინახა: " + e.message, true); }
+      } }, "შენახვა"),
+      el("button", { type: "button", class: "mini", onclick: async () => {
+        try { await api("POST", "/api/admin/mail/test"); toast("სატესტო წერილი გაიგზავნა. შეამოწმე მეილი."); }
+        catch (e) { toast("ვერ გაიგზავნა: " + e.message, true); }
+      } }, "სატესტო წერილის გაგზავნა")));
+
     const sec = el("div", { class: "card" }, el("h2", {}, "პაროლის შეცვლა"));
     const cur = el("input", { type: "password", autocomplete: "current-password" });
     const nw = el("input", { type: "password", autocomplete: "new-password", minlength: "8" });
@@ -245,7 +279,7 @@
         const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" })), download: "content-backup.json" });
         a.click();
       } }, "ჩამოტვირთვა"));
-    panel.append(sound, look, meta, sec, backup);
+    panel.append(mail, sound, motion, look, meta, sec, backup);
   }
 
   async function messagesTab(panel) {
@@ -259,6 +293,8 @@
           el("time", {}, new Date(m.createdAt * 1000).toLocaleString("ka-GE"))),
         el("dl", {}, row("ელ-ფოსტა", m.email), row("ტელეფონი", m.phone), row("სერვისი", m.service), row("ბიუჯეტი", m.budget), row("ენა", m.lang)),
         el("div", { class: "text" }, m.message),
+        m.emailed === true ? el("p", { class: "hint", style: "margin:10px 0 0" }, "✓ გაიგზავნა მეილზე")
+          : m.emailed === false ? el("p", { class: "hint", style: "margin:10px 0 0;color:#b5521b" }, "მეილზე ვერ გაიგზავნა: " + (m.mailError || "")) : null,
         el("div", { class: "acts" },
           m.email ? el("a", { class: "mini", href: "mailto:" + m.email }, "პასუხი ელ-ფოსტით") : null,
           m.phone ? el("a", { class: "mini", href: "tel:" + m.phone }, "დარეკვა") : null,
@@ -316,5 +352,11 @@
   document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); if (draft && tab !== "messages") save(); } });
   window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-  fetch("/api/admin/me").then(r => r.json()).then(j => j.admin ? start() : showLogin());
+  fetch("/api/admin/me").then(r => { if (!r.ok) throw new Error(); return r.json(); })
+    .then(j => j.admin ? start() : showLogin())
+    .catch(() => {
+      showLogin();
+      $("#login-form").querySelectorAll("input,button").forEach(n => n.disabled = true);
+      $("#login-err").textContent = "მართვის პანელს Python სერვერი სჭირდება. VS Code-ში: ⇧⌘B (Run Tatuli site) ან ტერმინალში: python3 server.py — შემდეგ გახსენი http://localhost:8000/admin";
+    });
 })();

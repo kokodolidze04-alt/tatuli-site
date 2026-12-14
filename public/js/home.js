@@ -9,18 +9,14 @@ TM.boot("home", function () {
   const order = heroSet.length === 3 ? [heroSet[1], heroSet[0], heroSet[2]] : heroSet;
   document.getElementById("fan").innerHTML = order.map(p => phoneHTML(p)).join("");
 
-  document.getElementById("reel-row").innerHTML = (featured.length ? featured : projects).map(p => `
-    <div class="work-item">
-      ${phoneHTML(p)}
-      <div class="work-meta">
-        <div class="client">${esc(t(p.client))}</div>
-        <div class="title">${esc(t(p.title))}</div>
-        ${t(p.result) ? `<span class="result">${esc(t(p.result))}</span>` : ""}
-      </div>
-    </div>`).join("");
+  const words = [];
+  (c.home.tracks || []).forEach(tr => (tr.items || []).forEach(i => words.push(t(i.title))));
+  ["Instagram Reels", "TikTok", "Meta Ads", "Facebook"].forEach(w => words.push(w));
+  const strip = words.map(w => `<span>${esc(w)}</span><span><i>✦</i></span>`).join("");
+  document.getElementById("marquee").innerHTML = strip + strip;
 
   document.getElementById("tracks").innerHTML = (c.home.tracks || []).map(tr => `
-    <article class="track ${esc(tr.id)}">
+    <article class="track track-${esc(tr.id)}">
       <h3>${esc(t(tr.title))}</h3>
       <p class="lead">${esc(t(tr.lead))}</p>
       <ul>${(tr.items || []).map(i => `<li><b>${esc(t(i.title))}</b><span>${esc(t(i.text))}</span></li>`).join("")}</ul>

@@ -23,53 +23,151 @@
   }
 
   // ---------- sound (synthesised, no audio files) ----------
-  let ctx = null;
+  // Browsers only allow sound after the visitor clicks or presses a key once.
+  // We create/resume the audio engine on that first gesture; pages then switch
+  // without reloading, so sound keeps working across the whole site.
+  let ctx = null, master = null, noiseBuf = null;
   function audio() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
   }
-  function tone(freqFrom, freqTo, dur, type, gainMul, delay) {
+  function unlock() { const a = audio(); if (a && a.state === "suspended") a.resume(); }
+  ["pointerdown", "keydown", "touchend"].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
+  function allowed() {
     const s = state.content && state.content.settings;
-    if (state.muted || (s && s.soundEnabled === false)) return;
-    const a = audio(); if (!a) return;
-    const vol = Math.max(0, Math.min(1, s ? Number(s.soundVolume ?? 0.5) : 0.5));
+    return !(state.muted || (s && s.soundEnabled === false));
+  }
+  function vol() {
+    const s = state.content && state.content.settings;
+    return Math.max(0, Math.min(1, s ? Number(s.soundVolume ?? 0.5) : 0.5));
+  }
+  function tone(freqFrom, freqTo, dur, type, gainMul, delay) {
+    if (!allowed()) return;
+    const a = audio(); if (!a || a.state !== "running") return;
     const t0 = a.currentTime + (delay || 0);
     const osc = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
     osc.type = type || "sine";
     osc.frequency.setValueAtTime(freqFrom, t0);
     osc.frequency.exponentialRampToValueAtTime(freqTo, t0 + dur);
-    f.type = "lowpass"; f.frequency.value = 2400;
-    const peak = 0.12 * vol * (gainMul || 1);
+    f.type = "lowpass"; f.frequency.value = 3200;
+    const peak = 0.12 * vol() * (gainMul || 1);
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(f); f.connect(g); g.connect(a.destination);
+    osc.connect(f); f.connect(g); g.connect(master);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
+  // filtered noise: typewriter keys, whooshes
+  function noise(dur, freqFrom, freqTo, q, gainMul, delay, attack) {
+    if (!allowed()) return;
+    const a = audio(); if (!a || a.state !== "running") return;
+    const t0 = a.currentTime + (delay || 0);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = noiseBuf;
+    f.type = "bandpass"; f.Q.value = q;
+    f.frequency.setValueAtTime(freqFrom, t0);
+    f.frequency.exponentialRampToValueAtTime(freqTo, t0 + dur);
+    const peak = 0.5 * vol() * gainMul;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + (attack || 0.003));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t0, Math.random() * 0.4); src.stop(t0 + dur + 0.02);
+  }
   const Sound = {
-    click() { tone(900, 520, 0.07, "sine", 1); },
+    unlock,
+    ready() { return !!ctx && ctx.state === "running"; },
+    click() { tone(900, 520, 0.07, "sine", 1); noise(0.03, 3000, 2000, 2, 0.18); },
     soft() { tone(660, 440, 0.06, "sine", 0.7); },
     toggle(on) { on ? (tone(520, 520, 0.05, "sine", 0.8), tone(780, 780, 0.07, "sine", 0.8, 0.06)) : (tone(780, 780, 0.05, "sine", 0.8), tone(520, 520, 0.07, "sine", 0.8, 0.06)); },
+    hover() { tone(1500, 1200, 0.03, "sine", 0.3); },
+    // typewriter key: short bright click + soft body
+    type() {
+      const f = 2600 + Math.random() * 1600;
+      noise(0.028, f, f * 0.8, 1.4, 0.55);
+      tone(170 + Math.random() * 40, 120, 0.035, "sine", 0.35);
+    },
+    // space bar / line end: slightly deeper
+    typeSpace() { noise(0.04, 1500, 1100, 1.2, 0.45); tone(130, 90, 0.05, "sine", 0.35); },
+    whoosh() { noise(0.55, 350, 2600, 0.8, 0.5, 0, 0.18); },
+    whooshOut() { noise(0.5, 2400, 300, 0.8, 0.42, 0, 0.12); },
+    enter() { tone(392, 392, 0.12, "sine", 0.7); tone(523, 523, 0.12, "sine", 0.7, 0.09); tone(784, 784, 0.3, "sine", 0.6, 0.18); },
     success() { tone(660, 660, 0.08, "sine", 0.8); tone(880, 880, 0.08, "sine", 0.8, 0.08); tone(1170, 1170, 0.14, "sine", 0.7, 0.16); },
   };
   document.addEventListener("click", e => {
     const el = e.target.closest("button, a, [data-sound], input[type=checkbox], select");
     if (!el || el.dataset.sound === "none") return;
     if (el.dataset.sound === "soft") Sound.soft(); else Sound.click();
-    // let the click sound play before leaving the page
-    const s = state.content && state.content.settings;
-    const silent = state.muted || (s && s.soundEnabled === false);
-    if (!silent && el.tagName === "A" && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
-        && !el.target && el.origin === location.origin && !el.hash && el.getAttribute("href") && !el.hasAttribute("download")) {
+    if (el.tagName !== "A" || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
+        || el.target || el.origin !== location.origin || el.hasAttribute("download") || !el.getAttribute("href")) return;
+    const url = new URL(el.href);
+    if (url.pathname === location.pathname && url.hash) return;           // in-page anchor
+    if (["home", "portfolio", "contact"].includes(currentPage) && /\/(index|portfolio|contact)\.html$|\/$/.test(url.pathname)) {    // our pages: switch without reload
+      e.preventDefault();
+      navigate(url.href, true, el.dataset.fxRoll || el.textContent.trim());
+    } else if (allowed()) {                                                  // other pages: let the click sound play
       e.preventDefault();
       setTimeout(() => { location.href = el.href; }, 90);
     }
   }, true);
+
+  // ---------- page switching without reload ----------
+  let navBusy = false;
+  async function navigate(href, push, label) {
+    if (navBusy) return;
+    navBusy = true;
+    const fx = document.documentElement.classList.contains("fx") && window.TMfx;
+    try {
+      const htmlP = fetch(href, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+      if (fx) await TMfx.cover(label); else await new Promise(r => setTimeout(r, 60));
+      const doc = new DOMParser().parseFromString(await htmlP, "text/html");
+      const newMain = doc.querySelector("main");
+      const scriptEl = [...doc.querySelectorAll("script[src]")].find(sc => /js\/(home|portfolio|contact)\.js/.test(sc.getAttribute("src")));
+      if (!newMain || !scriptEl) throw new Error("not a site page");
+      if (push) history.pushState({ tm: 1 }, "", href);
+      shownPath = new URL(href).pathname;
+      document.querySelector("main").replaceWith(document.importNode(newMain, true));
+      document.getElementById("site-header").classList.remove("menu-open");
+      scrollTo(0, 0);
+      const rendered = new Promise(res => document.addEventListener("tm:render", res, { once: true }));
+      const sc = document.createElement("script");
+      sc.src = new URL(scriptEl.getAttribute("src"), href).href;
+      sc.onerror = () => { location.href = href; };
+      document.body.appendChild(sc);
+      sc.addEventListener("load", () => sc.remove());
+      await rendered;
+      if (window.fbq) fbq("track", "PageView");
+      if (fx) await TMfx.reveal();
+    } catch (err) {
+      location.href = href;
+    } finally {
+      navBusy = false;
+    }
+  }
+  let shownPath = location.pathname;
+  addEventListener("popstate", () => { if (location.pathname !== shownPath) navigate(location.href, false, ""); });
+
+  let hovered = null, lastHover = 0;
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest("a, button, .phone, .social, .chips label, select, input[type=checkbox]");
+    if (el === hovered) return;
+    hovered = el;
+    if (!el || el.dataset.sound === "none") return;
+    const now = performance.now();
+    if (now - lastHover < 45) return;
+    lastHover = now;
+    Sound.hover();
+  });
 
   // ---------- Meta Pixel ----------
   function initPixel(id) {
@@ -98,11 +196,11 @@
 
   function renderChrome(page) {
     const c = state.content, ui = c.ui;
-    const links = [["/", "navHome", "home"], ["/portfolio", "navPortfolio", "portfolio"], ["/contact", "navContact", "contact"]];
+    const links = [["index.html", "navHome", "home"], ["portfolio.html", "navPortfolio", "portfolio"], ["contact.html", "navContact", "contact"]];
     const header = document.getElementById("site-header");
     if (header) {
       header.innerHTML = `
-        <a class="brand" href="/">${esc(t(c.site.name))}</a>
+        <a class="brand" href="index.html">${esc(t(c.site.name))}</a>
         <nav class="nav" id="site-nav" aria-label="main">
           ${links.map(([h, k, id]) => `<a href="${h}" ${id === page ? 'aria-current="page"' : ""}>${esc(t(ui[k]))}</a>`).join("")}
         </nav>
@@ -123,6 +221,7 @@
         localStorage.setItem("tm_muted", state.muted ? "1" : "0");
         if (!state.muted) Sound.toggle(true);
         renderChrome(page);
+        document.dispatchEvent(new CustomEvent("tm:render"));
       };
       const menuBtn = document.getElementById("menu-btn");
       menuBtn.onclick = () => {
@@ -135,14 +234,17 @@
     if (footer) {
       footer.innerHTML = `
         <div class="foot-main">
-          <a class="brand" href="/">${esc(t(c.site.name))}</a>
+          <a class="brand" href="index.html">${esc(t(c.site.name))}</a>
           <p>${esc(t(c.site.role))}<br>${esc(t(c.site.location))}</p>
         </div>
         <div class="foot-links">
           ${c.site.email ? `<a href="mailto:${esc(c.site.email)}">${esc(c.site.email)}</a>` : ""}
           ${(c.site.socials || []).filter(s => s.url).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("")}
         </div>
-        <p class="foot-note">© ${new Date().getFullYear()} ${esc(t(c.site.name))}. ${esc(t(ui.footerNote))}</p>`;
+        <div class="foot-bottom">
+          <p class="foot-note">© ${new Date().getFullYear()} ${esc(t(c.site.name))}. ${esc(t(ui.footerNote))}</p>
+          <p class="foot-credit">Made with <span aria-label="love">♥</span> by <a href="https://kokoslab.com/index.html" target="_blank" rel="noopener">Kokoslab</a></p>
+        </div>`;
     }
   }
 
@@ -162,6 +264,22 @@
     renderChrome(currentPage);
     applyText();
     if (pageRenderer) pageRenderer();
+    document.dispatchEvent(new CustomEvent("tm:render"));
+  }
+
+  // ---------- social icons ----------
+  const SOCIAL = {
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2.3 1.8 3.9 4 4.1v3.3c-1.5 0-2.9-.4-4-1.2v6.3A5.5 5.5 0 1 1 10.5 10v3.4a2.2 2.2 0 1 0 2.2 2.2V3H16z"/></svg>',
+    behance: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 6h5.2c2.2 0 3.6 1 3.6 2.8 0 1.1-.6 1.9-1.5 2.3 1.3.4 2 1.4 2 2.7 0 2.1-1.6 3.2-4 3.2H2V6zm2.6 2.1v2.5h2.3c.9 0 1.4-.4 1.4-1.2 0-.9-.6-1.3-1.5-1.3H4.6zm0 4.4v2.8h2.5c1 0 1.7-.5 1.7-1.4 0-.9-.6-1.4-1.7-1.4H4.6zM15 7h5v1.3h-5V7zm2.6 2.6c2.6 0 4 1.8 3.9 4.6h-5.8c.1 1.3.9 2 2 2 .8 0 1.4-.4 1.6-1h2c-.4 1.8-1.9 2.8-3.7 2.8-2.5 0-4.1-1.7-4.1-4.2 0-2.5 1.7-4.2 4.1-4.2zm-.1 1.7c-1 0-1.7.6-1.8 1.6h3.5c-.1-1-.7-1.6-1.7-1.6z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>',
+  };
+  function socialIcons(list) {
+    return (list || []).filter(x => x.url).map(x => {
+      const key = (x.icon || x.label || "").toLowerCase();
+      return `<a class="social" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.label)}" title="${esc(x.label)}">${SOCIAL[key] || esc((x.label || "?").charAt(0))}</a>`;
+    }).join("");
   }
 
   // ---------- phone mockups ----------
@@ -253,21 +371,39 @@
     });
   }
 
+  // ---------- content: API first, static JSON as a fallback (e.g. VS Code Live Server) ----------
+  async function loadContent() {
+    for (const url of ["/api/content", "../data/content.json", "../data/content.seed.json"]) {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (r.ok) { const j = await r.json(); if (j && j.site) { state.staticMode = url !== "/api/content"; return j; } }
+      } catch (_) {}
+    }
+    throw new Error("content not found");
+  }
+
   // ---------- boot ----------
   async function boot(page, render) {
     currentPage = page;
     pageRenderer = render;
+    if (state.content) { setLang(state.lang); return; }   // page switched without reload
     state.muted = localStorage.getItem("tm_muted") === "1";
-    const res = await fetch("/api/content", { cache: "no-store" });
-    state.content = await res.json();
+    try { state.content = await loadContent(); }
+    catch (err) {
+      document.body.innerHTML = '<p style="max-width:560px;margin:15vh auto;padding:24px;font:16px/1.6 system-ui">' +
+        "საიტის კონტენტი ვერ ჩაიტვირთა. გაუშვი სერვერი (VS Code: ⇧⌘B ან ტერმინალში python3 server.py) და გახსენი http://localhost:8000 — ან Live Server გაუშვი პროექტის მთავარი ფოლდერიდან.</p>";
+      return;
+    }
     const s = state.content.settings || {};
     if (s.accent) document.documentElement.style.setProperty("--accent", s.accent);
     if (s.accent2) document.documentElement.style.setProperty("--accent-2", s.accent2);
     state.lang = pickLang(s.defaultLang);
     initPixel(s.metaPixelId);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.classList.toggle("fx", s.effects !== false && !reduce);
     setLang(state.lang);
     document.body.classList.add("ready");
   }
 
-  window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones };
+  window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
 })();

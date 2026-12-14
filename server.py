@@ -16,6 +16,10 @@ import os
 import re
 import secrets
 import shutil
+import smtplib
+import ssl
+from email.message import EmailMessage
+from email.utils import formataddr
 import sys
 import threading
 import time
@@ -33,6 +37,7 @@ CONTENT_FILE = os.path.join(DATA, "content.json")
 SEED_FILE = os.path.join(DATA, "content.seed.json")
 MESSAGES_FILE = os.path.join(DATA, "messages.json")
 ADMIN_FILE = os.path.join(DATA, "admin.json")
+MAIL_FILE = os.path.join(DATA, "mail.json")      # private SMTP settings, never served
 
 MAX_JSON = 2 * 1024 * 1024          # 2 MB for content / forms
 MAX_UPLOAD = 600 * 1024 * 1024      # 600 MB per video
@@ -97,6 +102,69 @@ def bootstrap():
             print("!! Admin panel is locked: start once with ADMIN_PASSWORD='...' (8+ chars).", flush=True)
 
 
+# ---------- email ----------
+def mail_config():
+    """SMTP settings: data/mail.json (set in the admin panel), env vars override."""
+    cfg = read_json(MAIL_FILE, {})
+    env = {"host": "SMTP_HOST", "port": "SMTP_PORT", "user": "SMTP_USER", "password": "SMTP_PASSWORD", "to": "MAIL_TO"}
+    for key, var in env.items():
+        if os.environ.get(var):
+            cfg[key] = os.environ[var]
+    if not cfg.get("to"):
+        cfg["to"] = read_json(CONTENT_FILE, {}).get("site", {}).get("email", "")
+    return cfg
+
+
+def mail_ready(cfg):
+    return all(cfg.get(k) for k in ("host", "user", "password", "to"))
+
+
+def send_mail(cfg, subject, body, reply_to=None, reply_name=""):
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = formataddr(("Website", cfg["user"]))
+    msg["To"] = cfg["to"]
+    if reply_to:
+        msg["Reply-To"] = formataddr((reply_name, reply_to))
+    msg.set_content(body)
+    port = int(cfg.get("port") or 465)
+    ctx = ssl.create_default_context()
+    if port == 465:
+        with smtplib.SMTP_SSL(cfg["host"], port, context=ctx, timeout=20) as smtp:
+            smtp.login(cfg["user"], cfg["password"])
+            smtp.send_message(msg)
+    else:
+        with smtplib.SMTP(cfg["host"], port, timeout=20) as smtp:
+            smtp.starttls(context=ctx)
+            smtp.login(cfg["user"], cfg["password"])
+            smtp.send_message(msg)
+
+
+def set_message_status(msg_id, **fields):
+    with lock:
+        msgs = read_json(MESSAGES_FILE, [])
+        for m in msgs:
+            if m.get("id") == msg_id:
+                m.update(fields)
+        write_json(MESSAGES_FILE, msgs)
+
+
+def email_contact(msg):
+    cfg = mail_config()
+    if not mail_ready(cfg):
+        set_message_status(msg["id"], emailed=False, mailError="email sending is not set up")
+        return
+    name = f'{msg.get("firstName", "")} {msg.get("lastName", "")}'.strip() or msg.get("name", "")
+    body = (f"ახალი შეტყობინება საიტიდან\n\n"
+            f"სახელი: {name}\nელ-ფოსტა: {msg.get('email', '')}\n\n{msg.get('message', '')}\n\n"
+            f"— პასუხისთვის უბრალოდ დააჭირე Reply.")
+    try:
+        send_mail(cfg, f"საიტიდან: {name}", body, reply_to=msg.get("email"), reply_name=name)
+        set_message_status(msg["id"], emailed=True, mailError="")
+    except Exception as exc:  # keep the message even if email fails
+        set_message_status(msg["id"], emailed=False, mailError=str(exc)[:300])
+
+
 # ---------- request handler ----------
 class Handler(BaseHTTPRequestHandler):
     server_version = "TatuliSite/1.0"
@@ -152,6 +220,12 @@ class Handler(BaseHTTPRequestHandler):
             if not self.is_admin():
                 return self.error(401, "login required")
             return self.send_json(read_json(MESSAGES_FILE, []))
+        if path == "/api/admin/mail":
+            if not self.is_admin():
+                return self.error(401, "login required")
+            cfg = mail_config()
+            return self.send_json({"host": cfg.get("host", ""), "port": cfg.get("port", 465), "user": cfg.get("user", ""),
+                                   "to": cfg.get("to", ""), "hasPassword": bool(cfg.get("password")), "ready": mail_ready(cfg)})
         if path == "/api/admin/uploads":
             if not self.is_admin():
                 return self.error(401, "login required")
@@ -187,6 +261,31 @@ class Handler(BaseHTTPRequestHandler):
                 if len(new) < 8:
                     return self.error(400, "new password must be at least 8 characters")
                 write_json(ADMIN_FILE, hash_password(new))
+                return self.send_json({"ok": True})
+            if path == "/api/admin/mail":
+                body = self.read_body_json()
+                cfg = read_json(MAIL_FILE, {})
+                for k in ("host", "user", "to"):
+                    if k in body:
+                        cfg[k] = str(body[k]).strip()[:200]
+                if "port" in body:
+                    cfg["port"] = int(body.get("port") or 465)
+                if body.get("password"):
+                    cfg["password"] = str(body["password"])[:200]
+                write_json(MAIL_FILE, cfg)
+                try:
+                    os.chmod(MAIL_FILE, 0o600)
+                except OSError:
+                    pass
+                return self.send_json({"ok": True, "ready": mail_ready(mail_config())})
+            if path == "/api/admin/mail/test":
+                cfg = mail_config()
+                if not mail_ready(cfg):
+                    return self.error(400, "fill in server, login, password and recipient first")
+                try:
+                    send_mail(cfg, "სატესტო წერილი საიტიდან", "ეს სატესტო წერილია. თუ ხედავ, საკონტაქტო ფორმის წერილები აქ მოვა.")
+                except Exception as exc:
+                    return self.error(502, str(exc)[:300])
                 return self.send_json({"ok": True})
             if path == "/api/admin/messages/read":
                 body = self.read_body_json()
@@ -261,16 +360,20 @@ class Handler(BaseHTTPRequestHandler):
         body = self.read_body_json()
         if body.get("website"):  # honeypot field
             return self.send_json({"ok": True})
-        fields = ["name", "company", "email", "phone", "service", "budget", "message"]
-        msg = {k: str(body.get(k, ""))[:4000].strip() for k in fields}
-        if not msg["name"] or not (msg["email"] or msg["phone"]) or not msg["message"]:
-            return self.error(400, "name, a way to reach you and a message are required")
+        fields = ["firstName", "lastName", "email", "message"]
+        msg = {k: re.sub(r"[\r\n]+", " ", str(body.get(k, ""))[:200]).strip() for k in fields[:3]}
+        msg["message"] = str(body.get("message", ""))[:5000].strip()
+        msg["name"] = f'{msg["firstName"]} {msg["lastName"]}'.strip()
+        if not msg["firstName"] or not msg["lastName"] or not msg["message"] \
+                or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", msg["email"]):
+            return self.error(400, "first name, last name, a valid email and a message are required")
         msg.update({"id": uuid.uuid4().hex[:12], "createdAt": int(now), "read": False,
                     "lang": str(body.get("lang", ""))[:5]})
         with lock:
             msgs = read_json(MESSAGES_FILE, [])
             msgs.insert(0, msg)
             write_json(MESSAGES_FILE, msgs)
+        threading.Thread(target=email_contact, args=(msg,), daemon=True).start()
         return self.send_json({"ok": True})
 
     def handle_upload(self):
