@@ -74,9 +74,18 @@ p { margin: 0; }
 .menu-btn { display: none; }
 
 /* ---------- hero ---------- */
-.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; align-items: center; min-height: calc(92vh - 70px); padding-block: 40px 70px; }
-.hero-head { grid-column: 1 / -1; min-width: 0; position: relative; z-index: 5; margin-bottom: clamp(24px, 4vw, 64px); }
-.hero-text { min-width: 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px clamp(24px, 4vw, 56px); align-items: center; min-height: calc(92vh - 70px); padding-block: 40px 70px; }
+.hero-head { grid-column: 1 / -1; min-width: 0; position: relative; z-index: 5; margin-bottom: clamp(16px, 2.5vw, 36px); }
+.hero-text { min-width: 0; position: relative; z-index: 4; }
+.hero-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 40px; }
+.ht { display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 18px; border-radius: 20px; text-decoration: none; color: var(--ink);
+  background: color-mix(in srgb, #fff 72%, transparent); border: 1.5px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-top: 6px solid var(--accent-2); transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .2s, box-shadow .25s; }
+.ht.ht-ads { border-top-color: var(--accent); }
+.ht:hover { transform: translateY(-4px); border-color: var(--ink); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--ink) 50%, transparent); }
+.ht b { font-family: var(--display); font-variation-settings: "wdth" 72; font-weight: 800; font-size: 1.15rem; line-height: 1.2; }
+.ht-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.ht-items i { font-style: normal; font-size: .82rem; font-weight: 500; line-height: 1.3; padding: 5px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink); }
 .hero .sig { font-weight: 500; color: var(--mute); margin-bottom: 22px; }
 .hero .sig b { color: var(--ink); font-weight: 600; }
 .hero h1 { max-width: none; }
@@ -85,7 +94,7 @@ h1.fit, h2.fit { white-space: nowrap; }
 h1.fit.wrapped, h2.fit.wrapped { white-space: normal; overflow-wrap: break-word; }
 h1, h2, h3 { overflow-wrap: break-word; }
 .hero .lead { margin-top: 0; }
-.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 
 .stage { position: relative; width: 100%; max-width: 640px; justify-self: center; aspect-ratio: 10 / 9; container-type: inline-size; }
 .stage::before {
@@ -362,24 +371,29 @@ body { position: relative; isolation: isolate; }
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 30px; }
-  .stage { max-width: 560px; }
+  .hero h1.wrapped { font-size: clamp(2.2rem, 7.4vw, 3.8rem); }
+  .stage { max-width: 560px; margin-top: 56px; }
   .tracks, .about, .contact-grid { grid-template-columns: 1fr; }
   .about-photo { max-width: 380px; }
   .steps { grid-template-columns: 1fr 1fr; }
   section { padding-block: 70px; }
 }
+/* burger menu as soon as the full menu no longer fits */
+@media (max-width: 900px) {
+  .menu-btn { display: inline-grid; }
+  .nav { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 12px 24px 20px; background: var(--paper); border-bottom: 1px solid var(--line); display: none; }
+  .site-header.menu-open .nav { display: flex; }
+  .nav-tools { margin-left: auto; }
+}
 @media (max-width: 720px) {
   body { font-size: 16px; }
-  .menu-btn { display: inline-grid; }
   .site-header { gap: 10px; padding: 12px 16px; }
   .brand { font-size: 1.08rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .nav-tools { gap: 6px; flex: none; }
   .icon-btn, .lang-btn { height: 38px; min-width: 38px; }
   .lang-btn span { padding: 7px 7px; }
-  .nav { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 12px 24px 20px; background: var(--paper); border-bottom: 1px solid var(--line); display: none; }
-  .site-header.menu-open .nav { display: flex; }
-  .nav-tools { margin-left: auto; }
-  .stage { aspect-ratio: 1 / 1.05; }
+  .stage { aspect-ratio: 1 / 1.05; margin-top: 40px; }
+  .hero-tracks { grid-template-columns: 1fr; }
   .fan .phone { width: 34cqw; }
   .fan .phone:nth-child(2) { width: 38cqw; }
   .track { padding: 30px 24px; }

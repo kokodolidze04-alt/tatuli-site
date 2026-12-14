@@ -9,6 +9,13 @@ TM.boot("home", function () {
   const order = heroSet.length === 3 ? [heroSet[1], heroSet[0], heroSet[2]] : heroSet;
   document.getElementById("fan").innerHTML = order.map(p => phoneHTML(p)).join("");
 
+  // two service directions right under the buttons, so the left column is never empty
+  document.getElementById("hero-tracks").innerHTML = (c.home.tracks || []).map(tr => `
+    <a class="ht ht-${esc(tr.id)}" href="#services" data-sound="soft">
+      <b>${esc(t(tr.title))}</b>
+      <span class="ht-items">${(tr.items || []).map(i => `<i>${esc(t(i.title))}</i>`).join("")}</span>
+    </a>`).join("");
+
   const words = [];
   (c.home.tracks || []).forEach(tr => (tr.items || []).forEach(i => words.push(t(i.title))));
   ["Instagram Reels", "TikTok", "Meta Ads", "Facebook"].forEach(w => words.push(w));
