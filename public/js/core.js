@@ -412,6 +412,20 @@
       el.classList.add("fit"); el.classList.remove("wrapped");
       el.style.fontSize = "";
       const max = parseFloat(getComputedStyle(el).fontSize);
+      const lines = el.closest(".hero") ? 2 : 1;   // main slogan: two balanced lines
+      if (lines === 2) {
+        el.classList.add("two-lines");
+        const lh = () => parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.1;
+        let size = Math.min(max * 1.35, max * (el.clientWidth * 2 / el.scrollWidth) * 0.94);
+        el.classList.add("wrapped");
+        for (let k = 0; k < 12; k++) {
+          el.style.fontSize = size + "px";
+          if (el.getBoundingClientRect().height <= lh() * 2.2 || size <= 36) break;
+          size *= 0.95;
+        }
+        if (size <= 36) el.style.fontSize = "";   // narrow phones: normal wrapping
+        return;
+      }
       const min = el.tagName === "H1" ? 30 : 24;
       const avail = el.clientWidth;
       // measure the real text (typing effect hides letters but keeps their width)

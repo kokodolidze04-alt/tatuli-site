@@ -93,6 +93,7 @@ p { margin: 0; }
 h1.fit, h2.fit { white-space: nowrap; }
 h1.fit.wrapped, h2.fit.wrapped { white-space: normal; overflow-wrap: break-word; }
 h1, h2, h3 { overflow-wrap: break-word; }
+h1.two-lines { text-wrap: balance; }
 .hero .lead { margin-top: 0; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 
