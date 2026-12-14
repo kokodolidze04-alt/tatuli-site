@@ -75,7 +75,7 @@ p { margin: 0; }
 
 /* ---------- hero ---------- */
 .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; align-items: center; min-height: calc(92vh - 70px); padding-block: 40px 70px; }
-.hero-head { grid-column: 1 / -1; min-width: 0; }
+.hero-head { grid-column: 1 / -1; min-width: 0; position: relative; z-index: 5; margin-bottom: clamp(24px, 4vw, 64px); }
 .hero-text { min-width: 0; }
 .hero .sig { font-weight: 500; color: var(--mute); margin-bottom: 22px; }
 .hero .sig b { color: var(--ink); font-weight: 600; }
@@ -257,7 +257,7 @@ section { padding-block: 100px; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(24px); } }
 
 /* reveal on scroll */
-.fx .rv { opacity: 0; transform: translateY(46px); transition: opacity .8s cubic-bezier(.2,.8,.2,1) var(--d, 0ms), transform .8s cubic-bezier(.2,.8,.2,1) var(--d, 0ms); }
+.fx .rv { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.2,.8,.2,1) var(--d, 0ms), transform .8s cubic-bezier(.2,.8,.2,1) var(--d, 0ms); }
 .fx .rv.in { opacity: 1; transform: none; }
 .fx .track.rv.in { transition: transform .25s ease-out, opacity .8s; }
 
@@ -336,11 +336,13 @@ body { position: relative; isolation: isolate; }
 /* typing headings */
 .fx .fx-typed .ch { opacity: 0; }
 .fx .fx-typed .ch.on { opacity: 1; animation: ch-in .35s ease-out; }
-@keyframes ch-in { from { opacity: 0; filter: blur(6px); transform: translateY(.15em); } }
+@keyframes ch-in { from { opacity: 0; filter: blur(4px); } }
 .fx-typed .ch { display: inline; }
-.fx-typed .caret { display: none; }
-.fx .fx-typed.typing .caret { display: inline-block; width: .07em; height: .85em; margin-left: .04em; vertical-align: -.05em; background: var(--accent); animation: blink .7s steps(1) infinite; }
-.cta-band .fx-typed.typing .caret { background: var(--accent-2); }
+/* caret: drawn out of the text flow so it never changes line height or width, and spans the full letter height */
+.fx-typed .caret { position: relative; display: inline; }
+.fx-typed .caret::after { content: ""; position: absolute; left: .03em; top: .06em; bottom: .04em; width: .06em; border-radius: 2px; background: var(--accent); display: none; }
+.fx .fx-typed.typing .caret::after { display: block; animation: blink .7s steps(1) infinite; }
+.cta-band .fx-typed .caret::after { background: var(--accent-2); }
 
 /* word-by-word text */
 .fx .fx-words .bw { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(.5em);

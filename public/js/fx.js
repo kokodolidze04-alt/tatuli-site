@@ -88,7 +88,7 @@
     const from = { transform: "translateY(0)", borderRadius: "0" }, to = { transform: "translateY(-100%)", borderRadius: CURVE_OUT };
     p2.animate([from, to], { duration: 800, easing: ease, fill: "forwards" });
     const last = p1.animate([from, to], { duration: 800, delay: 120, easing: ease, fill: "forwards" });
-    if (main) main.animate([{ transform: "translateY(80px) scale(.98)", opacity: 0, filter: "blur(6px)" },
+    if (main) main.animate([{ transform: "translateY(24px)", opacity: 0, filter: "blur(6px)" },
       { transform: "none", opacity: 1, filter: "blur(0)" }], { duration: 900, delay: fromIntro ? 250 : 200, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
     setTimeout(() => setTextReady(true), 450);
     await last.finished;
@@ -138,7 +138,7 @@
     if (!text.trim()) return;
     el.dataset.fxType = text;
     el.innerHTML = `<span class="sr">${esc(text)}</span><span class="ty" aria-hidden="true">${
-      [...text].map(ch => `<span class="ch">${ch === " " ? " " : esc(ch)}</span>`).join("")}<span class="caret"></span></span>`;
+      [...text].map(ch => `<span class="ch">${ch === " " ? " " : esc(ch)}</span>`).join("")}<span class="caret">\u200b</span></span>`;
     el.classList.add("fx-typed");
     textIO.observe(el);
   }
