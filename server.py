@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Tatuli Martiashvili — personal site server.
+
+Standard library only (Python 3.9+). Serves the public pages, the admin
+control panel and a small JSON API. Content lives in data/content.json,
+uploaded media in uploads/, contact form messages in data/messages.json.
+
+Admin password: set ADMIN_PASSWORD on first start, or a random one is
+generated and printed once. Only a salted hash is stored (data/admin.json).
+"""
+import hashlib
+import hmac
+import json
+import mimetypes
+import os
+import re
+import secrets
+import shutil
+import sys
+import threading
+import time
+import uuid
+from http import HTTPStatus
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote, urlparse
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+PUBLIC = os.path.join(ROOT, "public")
+DATA = os.path.join(ROOT, "data")
+UPLOADS = os.path.join(ROOT, "uploads")
+CONTENT_FILE = os.path.join(DATA, "content.json")
+SEED_FILE = os.path.join(DATA, "content.seed.json")
+MESSAGES_FILE = os.path.join(DATA, "messages.json")
+ADMIN_FILE = os.path.join(DATA, "admin.json")
+
+MAX_JSON = 2 * 1024 * 1024          # 2 MB for content / forms
+MAX_UPLOAD = 600 * 1024 * 1024      # 600 MB per video
+SESSION_TTL = 12 * 3600
+ALLOWED_UPLOAD = {".mp4", ".webm", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+
+mimetypes.add_type("video/mp4", ".mp4")
+mimetypes.add_type("video/webm", ".webm")
+mimetypes.add_type("video/quicktime", ".mov")
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
+mimetypes.add_type("application/javascript", ".js")
+
+lock = threading.Lock()
+sessions = {}                       # token -> expiry
+contact_hits = {}                   # ip -> [timestamps]
+
+
+# ---------- storage helpers ----------
+def read_json(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def write_json(path, value):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(value, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+
+def hash_password(password, salt=None):
+    salt = salt or secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 200_000).hex()
+    return {"salt": salt, "hash": digest}
+
+
+def check_password(password):
+    stored = read_json(ADMIN_FILE, None)
+    if not stored:
+        return False
+    test = hash_password(password, stored["salt"])["hash"]
+    return hmac.compare_digest(test, stored["hash"])
+
+
+def bootstrap():
+    os.makedirs(DATA, exist_ok=True)
+    os.makedirs(UPLOADS, exist_ok=True)
+    if not os.path.exists(CONTENT_FILE):
+        shutil.copyfile(SEED_FILE, CONTENT_FILE)
+    if not os.path.exists(MESSAGES_FILE):
+        write_json(MESSAGES_FILE, [])
+    if not os.path.exists(ADMIN_FILE):
+        pw = os.environ.get("ADMIN_PASSWORD")
+        if pw and len(pw) >= 8:
+            write_json(ADMIN_FILE, hash_password(pw))
+            print("Admin password set from ADMIN_PASSWORD.", flush=True)
+        else:
+            print("!! Admin panel is locked: start once with ADMIN_PASSWORD='...' (8+ chars).", flush=True)
+
+
+# ---------- request handler ----------
+class Handler(BaseHTTPRequestHandler):
+    server_version = "TatuliSite/1.0"
+
+    def log_message(self, fmt, *args):
+        sys.stderr.write("%s %s\n" % (self.command, self.path))
+
+    # --- utils
+    def send_json(self, value, status=200, headers=None):
+        body = json.dumps(value, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def error(self, status, message):
+        self.send_json({"error": message}, status)
+
+    def read_body_json(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > MAX_JSON:
+            raise ValueError("too large")
+        raw = self.rfile.read(length) if length else b"{}"
+        return json.loads(raw.decode("utf-8"))
+
+    def session_token(self):
+        cookie = SimpleCookie(self.headers.get("Cookie") or "")
+        return cookie["tm_admin"].value if "tm_admin" in cookie else None
+
+    def is_admin(self):
+        tok = self.session_token()
+        if not tok:
+            return False
+        with lock:
+            exp = sessions.get(tok)
+            if not exp or exp < time.time():
+                sessions.pop(tok, None)
+                return False
+        return True
+
+    # --- routing
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/api/content":
+            return self.send_json(read_json(CONTENT_FILE, {}))
+        if path == "/api/admin/me":
+            return self.send_json({"admin": self.is_admin()})
+        if path == "/api/admin/messages":
+            if not self.is_admin():
+                return self.error(401, "login required")
+            return self.send_json(read_json(MESSAGES_FILE, []))
+        if path == "/api/admin/uploads":
+            if not self.is_admin():
+                return self.error(401, "login required")
+            files = sorted(os.listdir(UPLOADS)) if os.path.isdir(UPLOADS) else []
+            return self.send_json(["/uploads/" + f for f in files if not f.startswith(".")])
+        return self.serve_static(path)
+
+    def do_HEAD(self):
+        return self.serve_static(urlparse(self.path).path, head=True)
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        try:
+            if path == "/api/contact":
+                return self.handle_contact()
+            if path == "/api/admin/login":
+                return self.handle_login()
+            if path == "/api/admin/logout":
+                tok = self.session_token()
+                with lock:
+                    sessions.pop(tok, None)
+                return self.send_json({"ok": True}, headers={
+                    "Set-Cookie": "tm_admin=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"})
+            if not self.is_admin():
+                return self.error(401, "login required")
+            if path == "/api/admin/upload":
+                return self.handle_upload()
+            if path == "/api/admin/password":
+                body = self.read_body_json()
+                if not check_password(body.get("current", "")):
+                    return self.error(403, "current password is wrong")
+                new = body.get("new", "")
+                if len(new) < 8:
+                    return self.error(400, "new password must be at least 8 characters")
+                write_json(ADMIN_FILE, hash_password(new))
+                return self.send_json({"ok": True})
+            if path == "/api/admin/messages/read":
+                body = self.read_body_json()
+                with lock:
+                    msgs = read_json(MESSAGES_FILE, [])
+                    for m in msgs:
+                        if m.get("id") == body.get("id"):
+                            m["read"] = bool(body.get("read", True))
+                    write_json(MESSAGES_FILE, msgs)
+                return self.send_json({"ok": True})
+            return self.error(404, "not found")
+        except (ValueError, json.JSONDecodeError):
+            return self.error(400, "bad request")
+
+    def do_PUT(self):
+        path = urlparse(self.path).path
+        if not self.is_admin():
+            return self.error(401, "login required")
+        if path == "/api/admin/content":
+            try:
+                body = self.read_body_json()
+            except (ValueError, json.JSONDecodeError):
+                return self.error(400, "invalid JSON")
+            if not isinstance(body, dict) or "site" not in body or "projects" not in body:
+                return self.error(400, "content is missing required sections")
+            with lock:
+                write_json(CONTENT_FILE, body)
+            return self.send_json({"ok": True, "savedAt": int(time.time())})
+        return self.error(404, "not found")
+
+    def do_DELETE(self):
+        path = urlparse(self.path).path
+        if not self.is_admin():
+            return self.error(401, "login required")
+        m = re.fullmatch(r"/api/admin/messages/([\w-]+)", path)
+        if m:
+            with lock:
+                msgs = [x for x in read_json(MESSAGES_FILE, []) if x.get("id") != m.group(1)]
+                write_json(MESSAGES_FILE, msgs)
+            return self.send_json({"ok": True})
+        m = re.fullmatch(r"/api/admin/uploads/([\w.-]+)", path)
+        if m:
+            target = os.path.join(UPLOADS, m.group(1))
+            if os.path.isfile(target):
+                os.remove(target)
+            return self.send_json({"ok": True})
+        return self.error(404, "not found")
+
+    # --- handlers
+    def handle_login(self):
+        body = self.read_body_json()
+        time.sleep(0.4)  # slow down guessing
+        if not os.path.exists(ADMIN_FILE):
+            return self.error(503, "no admin password set")
+        if not check_password(str(body.get("password", ""))):
+            return self.error(403, "wrong password")
+        tok = secrets.token_urlsafe(32)
+        with lock:
+            sessions[tok] = time.time() + SESSION_TTL
+        return self.send_json({"ok": True}, headers={
+            "Set-Cookie": f"tm_admin={tok}; Path=/; Max-Age={SESSION_TTL}; HttpOnly; SameSite=Strict"})
+
+    def handle_contact(self):
+        ip = self.client_address[0]
+        now = time.time()
+        with lock:
+            hits = [t for t in contact_hits.get(ip, []) if now - t < 600]
+            if len(hits) >= 5:
+                return self.error(429, "too many messages, try again later")
+            hits.append(now)
+            contact_hits[ip] = hits
+        body = self.read_body_json()
+        if body.get("website"):  # honeypot field
+            return self.send_json({"ok": True})
+        fields = ["name", "company", "email", "phone", "service", "budget", "message"]
+        msg = {k: str(body.get(k, ""))[:4000].strip() for k in fields}
+        if not msg["name"] or not (msg["email"] or msg["phone"]) or not msg["message"]:
+            return self.error(400, "name, a way to reach you and a message are required")
+        msg.update({"id": uuid.uuid4().hex[:12], "createdAt": int(now), "read": False,
+                    "lang": str(body.get("lang", ""))[:5]})
+        with lock:
+            msgs = read_json(MESSAGES_FILE, [])
+            msgs.insert(0, msg)
+            write_json(MESSAGES_FILE, msgs)
+        return self.send_json({"ok": True})
+
+    def handle_upload(self):
+        name = unquote(self.headers.get("X-Filename") or "file")
+        ext = os.path.splitext(name)[1].lower()
+        if ext not in ALLOWED_UPLOAD:
+            return self.error(400, "file type not allowed")
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > MAX_UPLOAD:
+            return self.error(413, "file is empty or too large")
+        base = re.sub(r"[^a-z0-9]+", "-", os.path.splitext(name)[0].lower()).strip("-")[:40] or "file"
+        final = f"{base}-{uuid.uuid4().hex[:6]}{ext}"
+        target = os.path.join(UPLOADS, final)
+        remaining = length
+        with open(target, "wb") as f:
+            while remaining > 0:
+                chunk = self.rfile.read(min(1024 * 1024, remaining))
+                if not chunk:
+                    break
+                f.write(chunk)
+                remaining -= len(chunk)
+        if remaining:
+            os.remove(target)
+            return self.error(400, "upload interrupted")
+        return self.send_json({"ok": True, "url": "/uploads/" + final})
+
+    # --- static files (with Range support so videos stream on iOS/Safari)
+    def serve_static(self, path, head=False):
+        path = unquote(path)
+        if path.startswith("/uploads/"):
+            base, rel = UPLOADS, path[len("/uploads/"):]
+        else:
+            base, rel = PUBLIC, path.lstrip("/")
+            if rel in ("", "/"):
+                rel = "index.html"
+            elif rel in ("portfolio", "contact", "admin"):
+                rel += ".html"
+        full = os.path.realpath(os.path.join(base, rel))
+        if not full.startswith(os.path.realpath(base) + os.sep) or not os.path.isfile(full):
+            full404 = os.path.join(PUBLIC, "404.html")
+            if os.path.isfile(full404) and not path.startswith("/uploads/"):
+                return self._send_file(full404, head, status=404)
+            return self.error(404, "not found")
+        if base == PUBLIC and rel in ("index.html", "portfolio.html", "contact.html"):
+            return self._send_page(full, rel, head)
+        return self._send_file(full, head)
+
+    def _send_page(self, full, rel, head):
+        """Fill <title>, description and Open Graph tags so link previews work without JS."""
+        import html as _html
+        c = read_json(CONTENT_FILE, {})
+        site, settings = c.get("site", {}), c.get("settings", {})
+        lang = settings.get("defaultLang", "ka")
+        pick = lambda v: (v.get(lang) or v.get("ka") or "") if isinstance(v, dict) else (v or "")
+        title = pick(site.get("seoTitle")) or pick(site.get("name"))
+        nav = {"portfolio.html": "navPortfolio", "contact.html": "navContact"}.get(rel)
+        if nav:
+            title = pick(c.get("ui", {}).get(nav)) + " · " + title
+        desc = pick(site.get("seoDescription"))
+        image = c.get("home", {}).get("aboutPhoto") or next((p.get("poster") for p in c.get("projects", []) if p.get("poster")), "")
+        host = self.headers.get("Host", "")
+        proto = self.headers.get("X-Forwarded-Proto", "http")
+        e = lambda v: _html.escape(v, quote=True)
+        tags = (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n'
+                f'<meta property="og:type" content="website">\n<meta property="og:title" content="{e(title)}">\n'
+                f'<meta property="og:description" content="{e(desc)}">\n'
+                + (f'<meta property="og:image" content="{e(proto + "://" + host + image)}">\n' if image.startswith("/") else
+                   (f'<meta property="og:image" content="{e(image)}">\n' if image else "")))
+        with open(full, "r", encoding="utf-8") as f:
+            page = f.read()
+        page = page.replace('<title>Tatuli Martiashvili</title>\n<meta name="description" content="">', tags.rstrip("\n"), 1)
+        page = page.replace('<html lang="ka">', f'<html lang="{e(lang)}">', 1)
+        body = page.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        if not head:
+            self.wfile.write(body)
+
+    def _send_file(self, full, head, status=200):
+        size = os.path.getsize(full)
+        ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
+        if ctype.startswith("text/") or ctype == "application/javascript":
+            ctype += "; charset=utf-8"
+        start, end = 0, size - 1
+        rng = self.headers.get("Range")
+        if rng and status == 200:
+            m = re.match(r"bytes=(\d*)-(\d*)", rng)
+            if m:
+                if m.group(1):
+                    start = int(m.group(1))
+                    if m.group(2):
+                        end = min(int(m.group(2)), size - 1)
+                elif m.group(2):
+                    start = max(0, size - int(m.group(2)))
+                if start > end or start >= size:
+                    self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                status = 206
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        if "/uploads/" in full:
+            self.send_header("Cache-Control", "public, max-age=604800")
+        else:
+            self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        if head:
+            return
+        with open(full, "rb") as f:
+            f.seek(start)
+            remaining = end - start + 1
+            try:
+                while remaining > 0:
+                    chunk = f.read(min(256 * 1024, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+
+def main():
+    bootstrap()
+    port = int(os.environ.get("PORT", "8000"))
+    host = os.environ.get("HOST", "127.0.0.1")
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    print(f"Serving on http://{host}:{port}  (admin: /admin)", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

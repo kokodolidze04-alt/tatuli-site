@@ -1,0 +1,126 @@
+{
+  "site": {
+    "name": { "ka": "თათული მარტიაშვილი", "en": "Tatuli Martiashvili" },
+    "role": { "ka": "კონტენტ კრეატორი და ციფრული მარკეტერი", "en": "Content creator and digital marketer" },
+    "location": { "ka": "თბილისი, საქართველო", "en": "Tbilisi, Georgia" },
+    "email": "hello@example.com",
+    "phone": "+995 5XX XX XX XX",
+    "whatsapp": "",
+    "socials": [
+      { "label": "Instagram", "url": "https://instagram.com/" },
+      { "label": "TikTok", "url": "https://tiktok.com/" },
+      { "label": "Facebook", "url": "https://facebook.com/" },
+      { "label": "LinkedIn", "url": "https://linkedin.com/" }
+    ],
+    "seoTitle": { "ka": "თათული მარტიაშვილი — კონტენტი და მარკეტინგი", "en": "Tatuli Martiashvili — Content & Marketing" },
+    "seoDescription": { "ka": "ვიდეო კონტენტი, ბრენდის მარკეტინგული განვითარება და რეკლამა Meta-ში.", "en": "Video content, brand marketing and Meta advertising." }
+  },
+  "ui": {
+    "navHome": { "ka": "მთავარი", "en": "Home" },
+    "navPortfolio": { "ka": "პორტფოლიო", "en": "Portfolio" },
+    "navContact": { "ka": "კონტაქტი", "en": "Contact" },
+    "soundOn": { "ka": "ხმა ჩართულია", "en": "Sound on" },
+    "soundOff": { "ka": "ხმა გამორთულია", "en": "Sound off" },
+    "seeAllWork": { "ka": "ყველა ნამუშევარი", "en": "All work" },
+    "filterAll": { "ka": "ყველა", "en": "All" },
+    "noVideo": { "ka": "ვიდეო მალე დაემატება", "en": "Video coming soon" },
+    "resultLabel": { "ka": "შედეგი", "en": "Result" },
+    "footerNote": { "ka": "ყველა უფლება დაცულია", "en": "All rights reserved" },
+    "tapForSound": { "ka": "დააჭირე ხმისთვის", "en": "Tap for sound" }
+  },
+  "home": {
+    "heroTitle": { "ka": "ბრენდის ისტორიას ტელეფონის ეკრანისთვის ვყვები", "en": "I tell brand stories made for the phone screen" },
+    "heroText": { "ka": "ვიდეო კონტენტი, ბრენდის განვითარება და რეკლამა Meta-ში ერთ ხელში: იდეიდან გაყიდვამდე.", "en": "Video content, brand growth and Meta advertising in one pair of hands, from idea to sale." },
+    "heroPrimary": { "ka": "დავიწყოთ პროექტი", "en": "Start a project" },
+    "heroSecondary": { "ka": "ნამუშევრების ნახვა", "en": "See the work" },
+    "workTitle": { "ka": "ასე გამოიყურება სოციალურ ქსელში", "en": "How it looks in the feed" },
+    "workText": { "ka": "ვიდეოები, რომლებიც კომპანიებისთვის შევქმენი, ზუსტად ისე, როგორც აუდიტორია ხედავს.", "en": "Videos I made for companies, shown exactly the way their audience saw them." },
+    "servicesTitle": { "ka": "ორი მიმართულება, ერთი მიზანი: გაყიდვა", "en": "Two directions, one goal: sales" },
+    "tracks": [
+      {
+        "id": "brand",
+        "title": { "ka": "ბრენდი და კონტენტი", "en": "Brand and content" },
+        "lead": { "ka": "ბრენდს ვაძლევ ხმას, სახეს და კონტენტს, რომელსაც ხალხი ბოლომდე უყურებს.", "en": "I give a brand a voice, a face and content people watch to the end." },
+        "items": [
+          { "title": { "ka": "ბრენდის მარკეტინგული განვითარება", "en": "Brand marketing development" }, "text": { "ka": "პოზიციონირება, ტონი, კონტენტ-გეგმა და სოციალური ქსელების სტრატეგია.", "en": "Positioning, tone of voice, content plan and social media strategy." } },
+          { "title": { "ka": "გაყიდვების ზრდა", "en": "Sales growth" }, "text": { "ka": "კონტენტი და შეთავაზებები, რომლებიც მნახველს მყიდველად აქცევს.", "en": "Content and offers that turn viewers into buyers." } },
+          { "title": { "ka": "ვიდეო კონტენტის შექმნა", "en": "Video content production" }, "text": { "ka": "იდეა, სცენარი, გადაღება და მონტაჟი Reels-ისთვის, TikTok-ისთვის და რეკლამისთვის.", "en": "Concept, script, filming and editing for Reels, TikTok and ads." } }
+        ]
+      },
+      {
+        "id": "ads",
+        "title": { "ka": "რეკლამა Meta-ში", "en": "Advertising on Meta" },
+        "lead": { "ka": "Facebook-ისა და Instagram-ის რეკლამა Ads Manager-ში, ბიუჯეტის ყოველ ლარზე კონტროლით.", "en": "Facebook and Instagram ads in Ads Manager, with control over every lari of budget." },
+        "items": [
+          { "title": { "ka": "კამპანიის დაგეგმვა", "en": "Campaign planning" }, "text": { "ka": "მიზანი, აუდიტორია, ბიუჯეტი და კრეატივები, სანამ ერთი ლარი დაიხარჯება.", "en": "Goal, audience, budget and creatives, before a single lari is spent." } },
+          { "title": { "ka": "კონტროლი და ოპტიმიზაცია", "en": "Control and optimisation" }, "text": { "ka": "ყოველდღიური მონიტორინგი, A/B ტესტები და ბიუჯეტის გადანაწილება იქ, სადაც მუშაობს.", "en": "Daily monitoring, A/B tests and moving budget to what works." } },
+          { "title": { "ka": "სწორი მიდგომა კომპანიისთვის", "en": "The right approach for your company" }, "text": { "ka": "Pixel-ის და კონვერსიების გამართვა და გასაგები ანგარიში: რა დაჯდა და რა მოიტანა.", "en": "Pixel and conversion setup, and a clear report: what it cost and what it brought." } }
+        ]
+      }
+    ],
+    "processTitle": { "ka": "როგორ ვმუშაობთ", "en": "How we work" },
+    "process": [
+      { "title": { "ka": "გაცნობა", "en": "Intro call" }, "text": { "ka": "ვსაუბრობთ ბრენდზე, მიზნებზე და ბიუჯეტზე.", "en": "We talk about the brand, the goals and the budget." } },
+      { "title": { "ka": "სტრატეგია", "en": "Strategy" }, "text": { "ka": "ვამზადებ კონტენტ-გეგმას და სარეკლამო გეგმას.", "en": "I prepare the content plan and the ad plan." } },
+      { "title": { "ka": "გადაღება და გაშვება", "en": "Shoot and launch" }, "text": { "ka": "ვიღებთ, ვამონტაჟებთ და ვუშვებთ ორგანულად და რეკლამით.", "en": "We film, edit and launch, organically and with ads." } },
+      { "title": { "ka": "შედეგის გაზომვა", "en": "Measure" }, "text": { "ka": "ვაანალიზებთ ციფრებს და ვაუმჯობესებთ შემდეგ რაუნდს.", "en": "We read the numbers and improve the next round." } }
+    ],
+    "aboutTitle": { "ka": "გამარჯობა, მე თათული ვარ", "en": "Hi, I'm Tatuli" },
+    "aboutText": { "ka": "[ჩაანაცვლე ადმინ პანელიდან] აქ თათულის მოკლე ისტორია: რამდენი ხანია ამ სფეროშია, რა სახის ბრენდებთან მუშაობს და რატომ უყვარს ეს საქმე.", "en": "[Replace in the admin panel] Tatuli's short story: how long she has been doing this, which kinds of brands she works with and why she loves it." },
+    "aboutPhoto": "",
+    "ctaTitle": { "ka": "გაქვს ბრენდი, რომელსაც ხმა სჭირდება?", "en": "Have a brand that needs a voice?" },
+    "ctaButton": { "ka": "მომწერე", "en": "Write to me" }
+  },
+  "portfolio": {
+    "title": { "ka": "პორტფოლიო", "en": "Portfolio" },
+    "intro": { "ka": "პროექტები ბრენდებისთვის: ვიდეოები ისე, როგორც სოციალურ ქსელში გამოჩნდა.", "en": "Projects for brands: videos as they appeared on social media." },
+    "categories": [
+      { "id": "content", "label": { "ka": "ვიდეო კონტენტი", "en": "Video content" } },
+      { "id": "brand", "label": { "ka": "ბრენდინგი", "en": "Branding" } },
+      { "id": "ads", "label": { "ka": "რეკლამა", "en": "Ads" } }
+    ]
+  },
+  "contact": {
+    "title": { "ka": "დავიწყოთ საუბარი", "en": "Let's talk" },
+    "intro": { "ka": "მომიყევი ბრენდზე და მიზანზე. გიპასუხებ ორი სამუშაო დღის განმავლობაში.", "en": "Tell me about the brand and the goal. I'll reply within two working days." },
+    "labelName": { "ka": "სახელი", "en": "Name" },
+    "labelCompany": { "ka": "კომპანია ან ბრენდი", "en": "Company or brand" },
+    "labelEmail": { "ka": "ელ-ფოსტა", "en": "Email" },
+    "labelPhone": { "ka": "ტელეფონი", "en": "Phone" },
+    "labelService": { "ka": "რა გჭირდება?", "en": "What do you need?" },
+    "labelBudget": { "ka": "თვიური ბიუჯეტი", "en": "Monthly budget" },
+    "labelMessage": { "ka": "შეტყობინება", "en": "Message" },
+    "serviceOptions": [
+      { "ka": "ვიდეო კონტენტი", "en": "Video content" },
+      { "ka": "ბრენდის მარკეტინგი", "en": "Brand marketing" },
+      { "ka": "რეკლამა Meta-ში", "en": "Meta advertising" },
+      { "ka": "ყველაფერი ერთად", "en": "All of it" }
+    ],
+    "budgetOptions": [
+      { "ka": "1 000 ₾-მდე", "en": "Up to 1,000 GEL" },
+      { "ka": "1 000 – 3 000 ₾", "en": "1,000 – 3,000 GEL" },
+      { "ka": "3 000 ₾-ზე მეტი", "en": "Over 3,000 GEL" },
+      { "ka": "ჯერ არ ვიცი", "en": "Not sure yet" }
+    ],
+    "send": { "ka": "გაგზავნა", "en": "Send" },
+    "sending": { "ka": "იგზავნება…", "en": "Sending…" },
+    "success": { "ka": "გაიგზავნა. მალე დაგიკავშირდები.", "en": "Sent. I'll get back to you soon." },
+    "errorRequired": { "ka": "შეავსე სახელი, შეტყობინება და ელ-ფოსტა ან ტელეფონი.", "en": "Fill in your name, a message and an email or phone." },
+    "errorGeneric": { "ka": "ვერ გაიგზავნა. სცადე თავიდან ან მომწერე პირდაპირ ელ-ფოსტაზე.", "en": "Couldn't send. Try again or email me directly." },
+    "directTitle": { "ka": "ან პირდაპირ", "en": "Or directly" }
+  },
+  "projects": [
+    { "id": "p1", "client": { "ka": "[კლიენტი 1]", "en": "[Client 1]" }, "title": { "ka": "ახალი კოლექციის გაშვება", "en": "New collection launch" }, "category": "content", "platform": "reels", "handle": "@brand", "caption": { "ka": "ახალი სეზონი უკვე აქ არის ✨", "en": "The new season is here ✨" }, "result": { "ka": "", "en": "" }, "video": "", "poster": "", "featured": true },
+    { "id": "p2", "client": { "ka": "[კლიენტი 2]", "en": "[Client 2]" }, "title": { "ka": "სარეკლამო კამპანია", "en": "Ad campaign" }, "category": "ads", "platform": "facebook", "handle": "@brand", "caption": { "ka": "შეთავაზება მხოლოდ ამ კვირაში", "en": "This week only" }, "result": { "ka": "", "en": "" }, "video": "", "poster": "", "featured": true },
+    { "id": "p3", "client": { "ka": "[კლიენტი 3]", "en": "[Client 3]" }, "title": { "ka": "ბრენდის ისტორია", "en": "Brand story" }, "category": "brand", "platform": "tiktok", "handle": "@brand", "caption": { "ka": "როგორ დაიწყო ყველაფერი", "en": "How it all started" }, "result": { "ka": "", "en": "" }, "video": "", "poster": "", "featured": true },
+    { "id": "p4", "client": { "ka": "[კლიენტი 4]", "en": "[Client 4]" }, "title": { "ka": "პროდუქტის მიმოხილვა", "en": "Product review" }, "category": "content", "platform": "shorts", "handle": "@brand", "caption": { "ka": "სამი მიზეზი, რომ სცადო", "en": "Three reasons to try it" }, "result": { "ka": "", "en": "" }, "video": "", "poster": "", "featured": false }
+  ],
+  "settings": {
+    "defaultLang": "ka",
+    "soundEnabled": true,
+    "soundVolume": 0.5,
+    "metaPixelId": "",
+    "accent": "#3D2BF5",
+    "accent2": "#FF6FA0"
+  }
+}

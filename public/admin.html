@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>მართვის პანელი</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400..700&family=Noto+Sans:wght@400..700&family=Noto+Serif+Georgian:wdth,wght@62.5..100,400..900&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin ready">
+  <div id="login" class="login" hidden>
+    <form id="login-form">
+      <h1>მართვის პანელი</h1>
+      <label for="pw">პაროლი</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">შესვლა</button>
+      <p class="err" id="login-err" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <aside class="side">
+      <div class="side-brand">მართვის პანელი</div>
+      <nav id="tabs"></nav>
+      <div class="side-foot">
+        <a href="/" target="_blank" rel="noopener">საიტის ნახვა ↗</a>
+        <button type="button" id="logout" class="linklike">გასვლა</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="bar">
+        <h1 id="tab-title"></h1>
+        <span class="save-state" id="save-state"></span>
+        <button class="btn" id="save" type="button">შენახვა</button>
+      </div>
+      <div id="panel" class="panel"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+<script src="/js/core.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

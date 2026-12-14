@@ -1,0 +1,5 @@
+data/content.json
+data/messages.json
+data/admin.json
+uploads/
+__pycache__/
