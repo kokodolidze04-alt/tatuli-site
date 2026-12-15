@@ -15,6 +15,10 @@
   --band-ink: #F5F3F8;
   --on-accent: #fff;
   color-scheme: light;
+  --lava-1a: #D9D3FA; --lava-1b: #B9AFF0;
+  --lava-2a: #FADCE5; --lava-2b: #F2B8C9;
+  --lava-3a: #D6EEE8; --lava-3b: #B5DED4;
+  --lava-4a: #FBE6D6; --lava-4b: #F4CDB2;
   --display: "Noto Serif Georgian", "Noto Serif", Georgia, serif;
   --body: "Noto Sans Georgian", "Noto Sans", system-ui, sans-serif;
   --wrap: min(1180px, 100% - 48px);
@@ -445,13 +449,13 @@ body { position: relative; isolation: isolate; }
 /* ---------- lava lamp background: 4 big soft blobs that drift and change shape ---------- */
 .fx-lava { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; display: none; }
 .fx .fx-lava { display: block; }
-.fx-lava i { position: absolute; display: block; width: 46vmax; aspect-ratio: 1; opacity: .55;
+.fx-lava i { position: absolute; display: block; width: 46vmax; aspect-ratio: 1; opacity: .6;
   filter: blur(48px); will-change: transform, border-radius;
-  animation: lava-shape 18s ease-in-out infinite alternate, var(--path) var(--dur) ease-in-out infinite alternate; }
-.fx-lava i:nth-child(1) { --path: lava-a; --dur: 38s; left: -12vmax; top: -10vmax; background: radial-gradient(circle at 35% 35%, #D9D3FA, #B9AFF0 70%); }
-.fx-lava i:nth-child(2) { --path: lava-b; --dur: 46s; right: -14vmax; top: 18vh; width: 40vmax; background: radial-gradient(circle at 40% 40%, #FADCE5, #F2B8C9 70%); animation-delay: -6s, -12s; }
-.fx-lava i:nth-child(3) { --path: lava-c; --dur: 52s; left: 18vw; bottom: -18vmax; width: 42vmax; background: radial-gradient(circle at 50% 40%, #D6EEE8, #B5DED4 70%); animation-delay: -11s, -20s; opacity: .45; }
-.fx-lava i:nth-child(4) { --path: lava-d; --dur: 44s; right: 8vw; bottom: -6vmax; width: 30vmax; background: radial-gradient(circle at 45% 45%, #FBE6D6, #F4CDB2 70%); animation-delay: -3s, -30s; opacity: .5; }
+  animation: lava-shape 9s ease-in-out infinite alternate, var(--path) var(--dur) ease-in-out infinite alternate; }
+.fx-lava i:nth-child(1) { --path: lava-a; --dur: 17s; left: -12vmax; top: -10vmax; background: radial-gradient(circle at 35% 35%, var(--lava-1a), var(--lava-1b) 70%); }
+.fx-lava i:nth-child(2) { --path: lava-b; --dur: 21s; right: -14vmax; top: 18vh; width: 40vmax; background: radial-gradient(circle at 40% 40%, var(--lava-2a), var(--lava-2b) 70%); animation-delay: -3s, -6s; }
+.fx-lava i:nth-child(3) { --path: lava-c; --dur: 24s; left: 18vw; bottom: -18vmax; width: 42vmax; background: radial-gradient(circle at 50% 40%, var(--lava-3a), var(--lava-3b) 70%); animation-delay: -5s, -10s; opacity: .5; }
+.fx-lava i:nth-child(4) { --path: lava-d; --dur: 19s; right: 8vw; bottom: -6vmax; width: 30vmax; background: radial-gradient(circle at 45% 45%, var(--lava-4a), var(--lava-4b) 70%); animation-delay: -2s, -14s; opacity: .55; }
 @keyframes lava-shape {
   0%   { border-radius: 42% 58% 62% 38% / 45% 40% 60% 55%; }
   33%  { border-radius: 62% 38% 45% 55% / 58% 62% 38% 42%; }
@@ -656,7 +660,14 @@ body { position: relative; isolation: isolate; }
   --accent-2: color-mix(in srgb, var(--brand-accent-2, #E8A3B6) 88%, #fff); /* soft blush */
   --on-accent: #17141F;
 }
-:root[data-theme="dark"] body { transition: background-color .3s ease, color .3s ease; }
+/* theme switch: circular reveal (View Transitions); the old page stays still underneath */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+/* fallback: slow colour cross-fade on everything */
+.theming, .theming *, .theming *::before, .theming *::after {
+  transition: background-color .9s ease, color .9s ease, border-color .9s ease, box-shadow .9s ease, fill .9s ease, stroke .9s ease !important;
+}
 [data-theme="dark"] .btn:not(.ghost) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 [data-theme="dark"] .btn:not(.ghost):hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 [data-theme="dark"] .cta-band .btn { background: var(--accent-2); border-color: var(--accent-2); color: var(--on-accent); }
@@ -666,7 +677,14 @@ body { position: relative; isolation: isolate; }
 [data-theme="dark"] .ht:hover { box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .7); }
 [data-theme="dark"] .stage::before { background: color-mix(in srgb, var(--brand-accent, #5B4FC4) 70%, var(--paper)); }
 [data-theme="dark"] .ph-frame { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), inset 0 0 0 1.5px #4a4263; }
-[data-theme="dark"] .fx-lava { opacity: .22; }
+/* night lava: deeper jewel tones that glow softly instead of washing the page out */
+:root[data-theme="dark"] {
+  --lava-1a: #6E5FE0; --lava-1b: #4B3FB0;
+  --lava-2a: #C2648C; --lava-2b: #8E3F66;
+  --lava-3a: #3F9A90; --lava-3b: #2A6C66;
+  --lava-4a: #C08257; --lava-4b: #8A5537;
+}
+[data-theme="dark"] .fx-lava { opacity: .5; }
 [data-theme="dark"] .fx-glow { opacity: .8; }
 [data-theme="dark"] .form-status.ok { color: #8FD9B6; }
 [data-theme="dark"] .form-status.err { color: #F4A3B8; }

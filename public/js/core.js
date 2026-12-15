@@ -229,7 +229,7 @@
         renderChrome(page);
         document.dispatchEvent(new CustomEvent("tm:render"));
       };
-      header.querySelectorAll("[data-theme-toggle]").forEach(b => { b.onclick = () => setTheme(theme() === "dark" ? "light" : "dark", page); });
+      header.querySelectorAll("[data-theme-toggle]").forEach(b => { b.onclick = () => setTheme(theme() === "dark" ? "light" : "dark", page, b); });
       const menuBtn = document.getElementById("menu-btn");
       menuBtn.onclick = () => {
         const open = header.classList.toggle("menu-open");
@@ -265,16 +265,36 @@
     if (!next) return "";
     return toDark ? (ka ? "მუქი რეჟიმი" : "Dark mode") : (ka ? "ღია რეჟიმი" : "Light mode");
   }
-  function setTheme(v, page) {
-    document.documentElement.dataset.theme = v;
+  // Theme change: the new colours spread out in a soft circle from the switch (about 1.2 s).
+  // Browsers without View Transitions (or with reduced motion) get a slow colour cross-fade instead.
+  function switchTheme(v, from, after) {
+    const root = document.documentElement;
+    const apply = () => { root.dataset.theme = v; if (after) after(); };
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduce) {
+      root.classList.add("theming");
+      apply();
+      clearTimeout(switchTheme.t);
+      switchTheme.t = setTimeout(() => root.classList.remove("theming"), 1000);
+      return;
+    }
+    const r = from && from.getBoundingClientRect && from.getBoundingClientRect();
+    const x = r && r.width ? r.left + r.width / 2 : innerWidth - 80, y = r && r.height ? r.top + r.height / 2 : 40;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => {
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 1200, easing: "cubic-bezier(.65, 0, .35, 1)", pseudoElement: "::view-transition-new(root)" });
+    }).catch(() => {});
+  }
+  function setTheme(v, page, btn) {
     localStorage.setItem("tm_theme", v);
-    renderChrome(page);
+    switchTheme(v, btn, () => renderChrome(page));
   }
   // follow the system setting until the visitor picks a theme themselves
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
     if (localStorage.getItem("tm_theme")) return;
-    document.documentElement.dataset.theme = e.matches ? "dark" : "light";
-    if (state.content) renderChrome(currentPage);
+    switchTheme(e.matches ? "dark" : "light", null, () => { if (state.content) renderChrome(currentPage); });
   });
 
   function applyText(root) {
