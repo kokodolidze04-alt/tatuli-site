@@ -358,9 +358,19 @@
 
   fetch("/api/admin/me").then(r => { if (!r.ok) throw new Error(); return r.json(); })
     .then(j => j.admin ? start() : showLogin())
-    .catch(() => {
+    .catch(async () => {
+      // Opened without the Python server (e.g. VS Code Live Server on :5500). If the server is
+      // running on this computer, go straight to its admin page; otherwise say how to start it.
+      const real = "http://localhost:8000/admin";
+      const onServer = location.port === "8000" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      if (!onServer && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+        try { await fetch("http://localhost:8000/api/content", { mode: "no-cors", cache: "no-store" }); location.replace(real); return; }
+        catch (_) {}
+      }
       showLogin();
       $("#login-form").querySelectorAll("input,button").forEach(n => n.disabled = true);
-      $("#login-err").textContent = "მართვის პანელს Python სერვერი სჭირდება. VS Code-ში: ⇧⌘B (Run Tatuli site) ან ტერმინალში: python3 server.py — შემდეგ გახსენი http://localhost:8000/admin";
+      const err = $("#login-err");
+      err.textContent = "მართვის პანელს Python სერვერი სჭირდება. VS Code-ში: ⇧⌘B (Run Tatuli site) ან ტერმინალში: python3 server.py — შემდეგ გახსენი ";
+      err.append(el("a", { href: real }, real));
     });
 })();
