@@ -23,6 +23,11 @@
     success: "წარმატების ტექსტი", errorRequired: "შეცდომა: ცარიელი ველები", errorGeneric: "შეცდომა: ვერ გაიგზავნა", directTitle: "პირდაპირი კონტაქტის სათაური",
     navHome: "მენიუ: მთავარი", navPortfolio: "მენიუ: პორტფოლიო", navContact: "მენიუ: კონტაქტი", soundOn: "ხმა ჩართულია (მინიშნება)",
     soundOff: "ხმა გამორთულია (მინიშნება)", seeAllWork: "ღილაკი: ყველა ნამუშევარი", filterAll: "ფილტრი: ყველა", noVideo: "ვიდეოს არქონისას",
+    cv: "რეზიუმე (CV)", download: "ჩამოტვირთვის ღილაკი", file: "CV ფაილი (PDF)", stats: "ციფრები", value: "ციფრი",
+    experienceTitle: "გამოცდილების სათაური", experience: "გამოცდილება (ბულეტების გარეშე ჩანს მოკლე სიაში)", org: "ორგანიზაცია", period: "პერიოდი", points: "შედეგები / ბულეტები",
+    clientsTitle: "კლიენტების სათაური", clients: "კლიენტები (მძიმით გამოყოფილი)", educationTitle: "განათლების სათაური", education: "განათლება", degree: "ხარისხი / კურსი",
+    skillsTitle: "უნარების სათაური", skills: "უნარები", softwareTitle: "პროგრამების სათაური", software: "პროგრამები (მძიმით გამოყოფილი)",
+    languagesTitle: "ენების სათაური", languages: "ენები", level: "დონე",
     resultLabel: "შედეგის წარწერა", footerNote: "ფუტერის ტექსტი", tapForSound: "ვიდეოს ხმის ღილაკი",
   };
   const TABS = [
@@ -47,7 +52,7 @@
     serviceOptions: bi, budgetOptions: bi,
   };
   const PLATFORMS = [["reels", "Instagram Reels"], ["tiktok", "TikTok"], ["facebook", "Facebook (რეკლამა / Sponsored)"], ["shorts", "YouTube Shorts"], ["stories", "Instagram Stories"]];
-  const MEDIA_KEYS = /^(video|poster|aboutPhoto|photo|image)$/;
+  const MEDIA_KEYS = /^(video|poster|aboutPhoto|photo|image|file)$/;
 
   // ---------- helpers ----------
   const isBi = v => v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0 && Object.keys(v).every(k => k === "ka" || k === "en");
@@ -100,14 +105,15 @@
     url.value = obj[key] || "";
     const prog = el("div", { class: "prog" }, el("i"));
     const wrap = el("div", { class: "media" });
-    const isVideo = key === "video";
+    const isVideo = key === "video", isPdf = key === "file";
     const preview = () => {
       wrap.querySelectorAll(".prev").forEach(n => n.remove());
       if (!obj[key]) return;
+      if (isPdf) return wrap.append(el("a", { class: "prev", href: obj[key], target: "_blank", rel: "noopener" }, "PDF-ის ნახვა ↗"));
       wrap.append(isVideo ? el("video", { class: "prev", src: obj[key], muted: true, controls: true, playsinline: true }) : el("img", { class: "prev", src: obj[key], alt: "" }));
     };
     url.oninput = () => { obj[key] = url.value.trim(); markDirty(); preview(); };
-    const file = el("input", { type: "file", accept: isVideo ? "video/mp4,video/webm,video/quicktime" : "image/*" });
+    const file = el("input", { type: "file", accept: isVideo ? "video/mp4,video/webm,video/quicktime" : isPdf ? "application/pdf" : "image/*" });
     file.onchange = () => {
       const f = file.files[0]; if (!f) return;
       prog.style.display = "block";
@@ -134,7 +140,7 @@
   }
   function itemTitle(item, i) {
     const tt = v => (isBi(v) ? v.ka || v.en : v);
-    return (item && (tt(item.client) || tt(item.title) || item.label || tt(item.label) || (isBi(item) && tt(item)))) || `#${i + 1}`;
+    return (item && (tt(item.client) || tt(item.title) || tt(item.role) || tt(item.degree) || tt(item.name) || item.value || tt(item.label) || (isBi(item) && tt(item)))) || `#${i + 1}`;
   }
   function arrayEditor(obj, key, opts) {
     opts = opts || {};
@@ -289,9 +295,9 @@
 
   // ---------- statistics ----------
   const SEC_LABEL = { hero: "მთავარი ბლოკი (პირველი ეკრანი)", work: "ნამუშევრები", services: "სერვისები", process: "როგორ ვმუშაობთ",
-    about: "ჩემ შესახებ", cta: "ბოლო ბლოკი („მომწერე“)", head: "გვერდის სათაური", grid: "ვიდეოები", form: "საკონტაქტო ფორმა" };
+    about: "ჩემ შესახებ", cta: "ბოლო ბლოკი („მომწერე“)", head: "გვერდის სათაური", grid: "ვიდეოები", cv: "რეზიუმე (CV)", form: "საკონტაქტო ფორმა" };
   const PAGE_LABEL = { home: "მთავარი", portfolio: "პორტფოლიო", contact: "კონტაქტი" };
-  const PAGE_SECS = { home: ["hero", "work", "services", "process", "about", "cta"], portfolio: ["head", "grid", "cta"], contact: ["head", "form"] };
+  const PAGE_SECS = { home: ["hero", "work", "services", "process", "about", "cta"], portfolio: ["head", "grid", "cv", "cta"], contact: ["head", "form"] };
   const CONTACT_LABEL = { email: "ელ-ფოსტა", phone: "ტელეფონი", whatsapp: "WhatsApp" };
   const fmtTime = s => s >= 60 ? `${Math.floor(s / 60)} წთ ${s % 60} წმ` : `${s} წმ`;
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -413,6 +419,7 @@
     const contact = el("div", { class: "card" }, el("h2", {}, "დაკავშირება"));
     contact.append(el("div", { class: "st-tiles small" },
       el("div", { class: "st-tile" }, el("span", {}, "ფორმა გამოაგზავნეს"), el("b", {}, String(s.leads))),
+      el("div", { class: "st-tile" }, el("span", {}, "CV ჩამოტვირთეს"), el("b", {}, String(((I.cv || {}).download) || 0))),
       el("div", { class: "st-tile" }, el("span", {}, "„დავიწყოთ / მომწერე“ დააჭირეს"), el("b", {}, String(ctaTotal))),
       el("div", { class: "st-tile" }, el("span", {}, "კონტაქტზე დააჭირეს"), el("b", {}, String(Object.values(s.contacts || {}).reduce((a, b) => a + b, 0))))));
     contact.append(el("h3", { class: "st-sub" }, "საიდან დააჭირეს „დავიწყოთ / მომწერე“"),

@@ -30,7 +30,7 @@
   // ---------- one page view: sections seen and time spent ----------
   const SECTIONS = {
     home: [[".hero", "hero"], ["#work", "work"], ["#services", "services"], ["#process", "process"], ["#about", "about"], [".cta-band", "cta"]],
-    portfolio: [[".page-head", "head"], ["#grid", "grid"], [".page-cta", "cta"]],
+    portfolio: [[".page-head", "head"], ["#grid", "grid"], ["#cv", "cv"], [".page-cta", "cta"]],
     contact: [[".page-head", "head"], ["#form", "form"]],
   };
   const pageOf = path => /portfolio/.test(path) ? "portfolio" : /contact/.test(path) ? "contact" : "home";
@@ -108,6 +108,7 @@
     if (f && f.dataset.f !== "all") push({ t: "int", p: view.page, k: "filter", v: f.dataset.f });
     const snd = e.target.closest(".ph-sound");
     if (snd) { const ph = snd.closest(".phone"); if (ph && ph.dataset.pid) push({ t: "int", p: view.page, k: "video", v: ph.dataset.pid }); }
+    if (e.target.closest("[data-cv-download]")) push({ t: "int", p: view.page, k: "cv", v: "download" });
     const a = e.target.closest("a[href]");
     if (!a) return;
     const href = a.getAttribute("href");

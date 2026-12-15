@@ -46,7 +46,7 @@ EVENTS_FILE = os.path.join(DATA, "events.jsonl")  # visitor statistics (only vis
 MAX_JSON = 2 * 1024 * 1024          # 2 MB for content / forms
 MAX_UPLOAD = 600 * 1024 * 1024      # 600 MB per video
 SESSION_TTL = 12 * 3600
-ALLOWED_UPLOAD = {".mp4", ".webm", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+ALLOWED_UPLOAD = {".mp4", ".webm", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".pdf"}
 
 mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("video/webm", ".webm")
@@ -109,7 +109,7 @@ def bootstrap():
 
 # ---------- visitor statistics ----------
 EVENT_TYPES = {"pv", "leave", "int", "cta", "contact", "lead", "consent"}
-SEC_IDS = {"hero", "work", "services", "process", "about", "cta", "head", "grid", "form"}
+SEC_IDS = {"hero", "work", "services", "process", "about", "cta", "head", "grid", "cv", "form"}
 PAGES = {"home", "portfolio", "contact"}
 
 

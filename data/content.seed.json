@@ -333,7 +333,267 @@
           "en": "Ads"
         }
       }
-    ]
+    ],
+    "cv": {
+      "title": {
+        "ka": "რეზიუმე",
+        "en": "Résumé"
+      },
+      "intro": {
+        "ka": "PR-ისა და კომუნიკაციის კურსდამთავრებული, ორ წელზე მეტი გამოცდილებით მარკეტინგში, ბრენდის კომუნიკაციასა და ვიდეო კონტენტში. კონტენტს ვგეგმავ და ვქმნი თავიდან ბოლომდე: სტრატეგიიდან და კონტენტ-კალენდრიდან გადაღებამდე, მონტაჟამდე და ფასიან კამპანიებამდე.",
+        "en": "PR and Communication graduate with over two years in marketing, brand communication and video content. I plan and produce content end to end, from strategy and content calendars to filming, editing and paid campaigns."
+      },
+      "download": {
+        "ka": "CV-ის ჩამოტვირთვა (PDF)",
+        "en": "Download CV (PDF)"
+      },
+      "file": "media/tatuli-martiashvili-cv.pdf",
+      "stats": [
+        {
+          "value": "1.6M+",
+          "label": {
+            "ka": "ორგანული ნახვა TikTok-ზე ორი ბრენდისთვის",
+            "en": "organic TikTok views for two brands"
+          }
+        },
+        {
+          "value": "13",
+          "label": {
+            "ka": "ბრენდი ფრილანსერად",
+            "en": "brands served as a freelancer"
+          }
+        },
+        {
+          "value": "$8,000+",
+          "label": {
+            "ka": "მართული Meta რეკლამის ბიუჯეტი",
+            "en": "Meta ad spend managed"
+          }
+        },
+        {
+          "value": "8,000+",
+          "label": {
+            "ka": "მომხმარებლის შეტყობინება რეკლამიდან",
+            "en": "customer messages from ads"
+          }
+        }
+      ],
+      "experienceTitle": {
+        "ka": "გამოცდილება",
+        "en": "Experience"
+      },
+      "experience": [
+        {
+          "role": {
+            "ka": "ფრილანს კონტენტ-კრეატორი და ციფრული მარკეტერი",
+            "en": "Freelance Content Creator & Digital Marketer"
+          },
+          "org": "Freelance",
+          "period": {
+            "ka": "ივნ 2025 – დღემდე",
+            "en": "Jun 2025 – Present"
+          },
+          "points": [
+            {
+              "ka": "ვქმნი კონცეფციას, ვწერ სცენარს, ვიღებ და ვამონტაჟებ მოკლე ვიდეოებს სოციალური ქსელებისა და რეკლამისთვის",
+              "en": "Develop concepts, write scripts, film and edit short-form video for social media and ads"
+            },
+            {
+              "ka": "Kanchi Bachuna: ~1M ორგანული ნახვა TikTok-ზე (საუკეთესო ვიდეო 679K) და 3,700+ შეტყობინება Meta-ს რეკლამიდან, თითო დაახლ. $0.41",
+              "en": "Kanchi Bachuna: ~1M organic TikTok views (top video 679K) and 3,700+ customer messages from Meta ads at about $0.41 each"
+            },
+            {
+              "ka": "Breezily: მთელი TikTok კონტენტი, 600K+ ორგანული ნახვა; საუკეთესო ვიდეოები 182K, 139K და 89K",
+              "en": "Breezily: created all TikTok content, reaching 600K+ organic views; top videos 182K, 139K and 89K"
+            },
+            {
+              "ka": "Solid Group: ვიდეო კონტენტი და კამპანიები, საშუალოდ 4–5 ბინის გაყიდვა თვეში",
+              "en": "Solid Group: video content and campaigns supporting 4–5 apartment sales a month on average"
+            },
+            {
+              "ka": "Liana Nails Bar: კამპანიები, რომლებიც დღეში 4–5 ჯავშანს მოაქვს",
+              "en": "Liana Nails Bar: campaigns bringing in 4–5 bookings a day"
+            },
+            {
+              "ka": "ბავშვთა მუსიკალური სტუდია: $70-იანმა რეკლამამ 2,500 ლარის გაყიდვა მოიტანა",
+              "en": "Children's music studio: a $70 ad budget generated GEL 2,500 in sales"
+            }
+          ]
+        },
+        {
+          "role": {
+            "ka": "სტუდენტი მარკეტერი",
+            "en": "Student Marketer"
+          },
+          "org": "Red Bull",
+          "period": {
+            "ka": "სექ – ოქტ 2025",
+            "en": "Sep – Oct 2025"
+          },
+          "points": []
+        },
+        {
+          "role": {
+            "ka": "მარკეტინგისა და კონტენტის მენეჯერი",
+            "en": "Marketing & Content Manager"
+          },
+          "org": "VEZA digital agency",
+          "period": {
+            "ka": "ივნ – აგვ 2025",
+            "en": "Jun – Aug 2025"
+          },
+          "points": []
+        },
+        {
+          "role": {
+            "ka": "კონტენტ-კრეატორი და მარკეტერი",
+            "en": "Content Creator & Marketer"
+          },
+          "org": "Sparklo Georgia",
+          "period": {
+            "ka": "მარ – ივნ 2025",
+            "en": "Mar – Jun 2025"
+          },
+          "points": []
+        },
+        {
+          "role": {
+            "ka": "მარკეტინგის სპეციალისტი",
+            "en": "Marketing Specialist"
+          },
+          "org": "Gflex",
+          "period": {
+            "ka": "იან – თებ 2025",
+            "en": "Jan – Feb 2025"
+          },
+          "points": []
+        },
+        {
+          "role": {
+            "ka": "კონტენტ-კრეატორი",
+            "en": "Content Creator"
+          },
+          "org": "GASA",
+          "period": {
+            "ka": "აგვ – დეკ 2024",
+            "en": "Aug – Dec 2024"
+          },
+          "points": []
+        }
+      ],
+      "clientsTitle": {
+        "ka": "კლიენტები",
+        "en": "Clients"
+      },
+      "clients": "Solid Group, Kanchi Bachuna, Miele, Delicrafto, Breezily, Acordo, Aesthetic Clinic Wellness, Merkani, Hubmsheni, Gabuild, Liana Nails Bar, Ani Kekua Studio, NLP School of Georgia",
+      "educationTitle": {
+        "ka": "განათლება",
+        "en": "Education"
+      },
+      "education": [
+        {
+          "degree": {
+            "ka": "ბაკალავრი PR-სა და კომუნიკაციაში",
+            "en": "BA in PR and Communication"
+          },
+          "org": {
+            "ka": "კავკასიის უნივერსიტეტი, თბილისი · GPA 3.96 / 4.00",
+            "en": "Caucasus University, Tbilisi · GPA 3.96 / 4.00"
+          },
+          "period": {
+            "ka": "სექ 2022 – ივლ 2026",
+            "en": "Sep 2022 – Jul 2026"
+          },
+          "text": {
+            "ka": "სადიპლომო პროექტი: Work-Shop, პოდკასტ-ბრენდი, რომელიც ახალგაზრდებს პროფესიის არჩევაში ეხმარება. ყოველ ეპიზოდში პროფესიონალი თავის რეალურ გამოცდილებას უზიარებს.",
+            "en": "Thesis project: Work-Shop, a podcast brand that helps young people choose a profession. Each episode features a professional sharing their real career experience."
+          }
+        },
+        {
+          "degree": {
+            "ka": "კურსი: UX Writing საკომუნიკაციო ტექნოლოგიებში",
+            "en": "Course: UX Writing in Communication Technologies"
+          },
+          "org": {
+            "ka": "LTD PEA",
+            "en": "LTD PEA"
+          },
+          "period": {
+            "ka": "2023",
+            "en": "2023"
+          },
+          "text": {
+            "ka": "",
+            "en": ""
+          }
+        }
+      ],
+      "skillsTitle": {
+        "ka": "უნარები",
+        "en": "Skills"
+      },
+      "skills": [
+        {
+          "ka": "ბრენდის სტრატეგია და ბრენდინგი",
+          "en": "Brand strategy and branding"
+        },
+        {
+          "ka": "ციფრული და სოციალური მედია მარკეტინგი",
+          "en": "Digital and social media marketing"
+        },
+        {
+          "ka": "კონტენტის დაგეგმვა და კალენდრები",
+          "en": "Content planning and calendars"
+        },
+        {
+          "ka": "ვიდეოს გადაღება, მონტაჟი და სცენარი",
+          "en": "Video filming, editing and scripting"
+        },
+        {
+          "ka": "AI ვიდეოს გენერაცია",
+          "en": "AI video generation"
+        },
+        {
+          "ka": "ფასიანი რეკლამა (Meta)",
+          "en": "Paid social advertising (Meta)"
+        },
+        {
+          "ka": "ბაზრისა და მომხმარებლის კვლევა",
+          "en": "Market and consumer research"
+        }
+      ],
+      "softwareTitle": {
+        "ka": "პროგრამები",
+        "en": "Software"
+      },
+      "software": "Premiere Pro, After Effects, CapCut, Canva, Meta Ads Manager, Higgsfield, Artlist, Claude",
+      "languagesTitle": {
+        "ka": "ენები",
+        "en": "Languages"
+      },
+      "languages": [
+        {
+          "name": {
+            "ka": "ქართული",
+            "en": "Georgian"
+          },
+          "level": {
+            "ka": "მშობლიური",
+            "en": "Native"
+          }
+        },
+        {
+          "name": {
+            "ka": "ინგლისური",
+            "en": "English"
+          },
+          "level": {
+            "ka": "B2",
+            "en": "B2"
+          }
+        }
+      ]
+    }
   },
   "contact": {
     "title": {
