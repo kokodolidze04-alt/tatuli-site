@@ -1,15 +1,13 @@
 TM.boot("contact", function () {
   const { t, esc, state, Sound, track, socialIcons, phoneInfo } = TM, c = state.content, k = c.contact, s = c.site;
 
-  // quickest ways to reach Tatuli first: phone and WhatsApp (only when filled in), then email
-  const rows = [], pi = phoneInfo(s);
+  // contact card on the right: all social networks, phone and email, always shown
+  const rows = [], pi = phoneInfo(s), phone = String(s.phone || "").trim(), email = String(s.email || "").trim();
   if (pi.whatsapp) rows.push(`<a class="row" href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp<span>${esc(s.whatsapp)}</span></a>`);
-  if (pi.phone) rows.push(`<a class="row" href="${esc(pi.phone.href)}">${esc(t(k.labelPhone) || "Phone")}<span>${esc(pi.phone.label)}</span></a>`);
-  const email = TM.realEmail(s.email);
+  if (phone) rows.push(`<a class="row" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}">${esc(t(k.labelPhone) || (state.lang === "ka" ? "ტელეფონი" : "Phone"))}<span>${esc(phone)}</span></a>`);
   if (email) rows.push(`<a class="row" href="mailto:${esc(email)}">${esc(t(k.labelEmail))}<span>${esc(email)}</span></a>`);
-  const icons = socialIcons(s.socials);
+  const icons = socialIcons(s.socials, true);
   const direct = document.getElementById("direct");
-  // nothing real filled in yet: no empty card, the form takes the full width
   direct.hidden = !rows.length && !icons;
   direct.closest(".contact-grid").classList.toggle("solo", direct.hidden);
   direct.innerHTML = direct.hidden ? "" : `

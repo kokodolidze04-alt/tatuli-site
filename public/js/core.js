@@ -320,8 +320,8 @@
     behance: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 6h5.2c2.2 0 3.6 1 3.6 2.8 0 1.1-.6 1.9-1.5 2.3 1.3.4 2 1.4 2 2.7 0 2.1-1.6 3.2-4 3.2H2V6zm2.6 2.1v2.5h2.3c.9 0 1.4-.4 1.4-1.2 0-.9-.6-1.3-1.5-1.3H4.6zm0 4.4v2.8h2.5c1 0 1.7-.5 1.7-1.4 0-.9-.6-1.4-1.7-1.4H4.6zM15 7h5v1.3h-5V7zm2.6 2.6c2.6 0 4 1.8 3.9 4.6h-5.8c.1 1.3.9 2 2 2 .8 0 1.4-.4 1.6-1h2c-.4 1.8-1.9 2.8-3.7 2.8-2.5 0-4.1-1.7-4.1-4.2 0-2.5 1.7-4.2 4.1-4.2zm-.1 1.7c-1 0-1.7.6-1.8 1.6h3.5c-.1-1-.7-1.6-1.7-1.6z"/></svg>',
     linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>',
   };
-  function socialIcons(list) {
-    return (list || []).filter(realSocial).map(x => {
+  function socialIcons(list, all) {   // all: show every network that has a link, even a bare profile address
+    return (list || []).filter(x => all ? x && String(x.url || "").trim() : realSocial(x)).map(x => {
       const key = (x.icon || x.label || "").toLowerCase();
       return `<a class="social" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.label)}" title="${esc(x.label)}">${SOCIAL[key] || esc((x.label || "?").charAt(0))}</a>`;
     }).join("");
