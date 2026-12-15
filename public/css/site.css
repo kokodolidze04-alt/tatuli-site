@@ -15,10 +15,10 @@
   --band-ink: #F5F3F8;
   --on-accent: #fff;
   color-scheme: light;
-  --lava-1a: #D9D3FA; --lava-1b: #B9AFF0;
-  --lava-2a: #FADCE5; --lava-2b: #F2B8C9;
-  --lava-3a: #D6EEE8; --lava-3b: #B5DED4;
-  --lava-4a: #FBE6D6; --lava-4b: #F4CDB2;
+  /* background lava: soft amethyst, dusty rose, champagne */
+  --lava-1a: #E2DCF8; --lava-1b: #C9C0EE;
+  --lava-2a: #F4E2E8; --lava-2b: #E6C6D2;
+  --lava-3a: #F3EADC; --lava-3b: #E3D2B8;
   --display: "Noto Serif Georgian", "Noto Serif", Georgia, serif;
   --body: "Noto Sans Georgian", "Noto Sans", system-ui, sans-serif;
   --wrap: min(1180px, 100% - 48px);
@@ -446,27 +446,25 @@ body { position: relative; isolation: isolate; }
 /* very narrow phones: keep the full name visible */
 @media (max-width: 360px) { #sound-btn { display: none; } }
 
-/* ---------- lava lamp background: 4 big soft blobs that drift and change shape ---------- */
+/* ---------- lava lamp background: three large, slow, soft blobs (amethyst, rose, champagne) ---------- */
 .fx-lava { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; display: none; }
 .fx .fx-lava { display: block; }
-.fx-lava i { position: absolute; display: block; width: 46vmax; aspect-ratio: 1; opacity: .6;
-  filter: blur(48px); will-change: transform, border-radius;
-  animation: lava-shape 9s ease-in-out infinite alternate, var(--path) var(--dur) ease-in-out infinite alternate; }
-.fx-lava i:nth-child(1) { --path: lava-a; --dur: 17s; left: -12vmax; top: -10vmax; background: radial-gradient(circle at 35% 35%, var(--lava-1a), var(--lava-1b) 70%); }
-.fx-lava i:nth-child(2) { --path: lava-b; --dur: 21s; right: -14vmax; top: 18vh; width: 40vmax; background: radial-gradient(circle at 40% 40%, var(--lava-2a), var(--lava-2b) 70%); animation-delay: -3s, -6s; }
-.fx-lava i:nth-child(3) { --path: lava-c; --dur: 24s; left: 18vw; bottom: -18vmax; width: 42vmax; background: radial-gradient(circle at 50% 40%, var(--lava-3a), var(--lava-3b) 70%); animation-delay: -5s, -10s; opacity: .5; }
-.fx-lava i:nth-child(4) { --path: lava-d; --dur: 19s; right: 8vw; bottom: -6vmax; width: 30vmax; background: radial-gradient(circle at 45% 45%, var(--lava-4a), var(--lava-4b) 70%); animation-delay: -2s, -14s; opacity: .55; }
+.fx-lava i { position: absolute; display: block; width: 64vmax; aspect-ratio: 1; opacity: .55;
+  filter: blur(70px); will-change: transform, border-radius;
+  animation: lava-shape 26s ease-in-out infinite alternate, var(--path) var(--dur) ease-in-out infinite alternate; }
+.fx-lava i:nth-child(1) { --path: lava-a; --dur: 60s; left: -22vmax; top: -24vmax; background: radial-gradient(circle at 40% 40%, var(--lava-1a), var(--lava-1b) 72%); }
+.fx-lava i:nth-child(2) { --path: lava-b; --dur: 72s; right: -24vmax; top: 10vh; width: 58vmax; background: radial-gradient(circle at 45% 45%, var(--lava-2a), var(--lava-2b) 72%); animation-delay: -9s, -20s; opacity: .45; }
+.fx-lava i:nth-child(3) { --path: lava-c; --dur: 84s; left: 8vw; bottom: -34vmax; width: 60vmax; background: radial-gradient(circle at 50% 45%, var(--lava-3a), var(--lava-3b) 72%); animation-delay: -14s, -36s; opacity: .4; }
+.fx-lava i:nth-child(4) { display: none; }
 @keyframes lava-shape {
-  0%   { border-radius: 42% 58% 62% 38% / 45% 40% 60% 55%; }
-  33%  { border-radius: 62% 38% 45% 55% / 58% 62% 38% 42%; }
-  66%  { border-radius: 38% 62% 56% 44% / 40% 52% 48% 60%; }
-  100% { border-radius: 55% 45% 38% 62% / 62% 38% 62% 38%; }
+  0%   { border-radius: 46% 54% 58% 42% / 48% 44% 56% 52%; }
+  50%  { border-radius: 56% 44% 46% 54% / 54% 58% 42% 46%; }
+  100% { border-radius: 44% 56% 52% 48% / 44% 50% 50% 56%; }
 }
-@keyframes lava-a { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(22vw, 18vh) rotate(60deg) scale(1.12); } 100% { transform: translate(8vw, 42vh) rotate(120deg) scale(.92); } }
-@keyframes lava-b { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(-26vw, 22vh) rotate(-50deg) scale(.9); } 100% { transform: translate(-10vw, -14vh) rotate(-110deg) scale(1.1); } }
-@keyframes lava-c { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(24vw, -30vh) rotate(70deg) scale(1.15); } 100% { transform: translate(-14vw, -46vh) rotate(140deg) scale(.95); } }
-@keyframes lava-d { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(-30vw, -20vh) rotate(-80deg) scale(1.2); } 100% { transform: translate(-46vw, 6vh) rotate(-150deg) scale(1); } }
-@media (max-width: 720px) { .fx-lava i { filter: blur(36px); opacity: .5; } }
+@keyframes lava-a { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(14vw, 10vh) rotate(25deg) scale(1.05); } 100% { transform: translate(6vw, 24vh) rotate(50deg) scale(.97); } }
+@keyframes lava-b { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(-16vw, 14vh) rotate(-22deg) scale(.96); } 100% { transform: translate(-6vw, -8vh) rotate(-45deg) scale(1.04); } }
+@keyframes lava-c { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(16vw, -14vh) rotate(28deg) scale(1.05); } 100% { transform: translate(-8vw, -22vh) rotate(55deg) scale(.98); } }
+@media (max-width: 720px) { .fx-lava i { filter: blur(50px); } }
 
 /* ---------- compact phone layout: about half the desktop scale, so much more fits on one screen ----------
    Body text stays ≥14px and buttons ≥42px tall so everything is still readable and easy to tap. */
@@ -677,14 +675,13 @@ body { position: relative; isolation: isolate; }
 [data-theme="dark"] .ht:hover { box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .7); }
 [data-theme="dark"] .stage::before { background: color-mix(in srgb, var(--brand-accent, #5B4FC4) 70%, var(--paper)); }
 [data-theme="dark"] .ph-frame { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), inset 0 0 0 1.5px #4a4263; }
-/* night lava: deeper jewel tones that glow softly instead of washing the page out */
+/* night lava: deep amethyst, muted plum and a warm champagne glow, kept low so it never dazzles */
 :root[data-theme="dark"] {
-  --lava-1a: #6E5FE0; --lava-1b: #4B3FB0;
-  --lava-2a: #C2648C; --lava-2b: #8E3F66;
-  --lava-3a: #3F9A90; --lava-3b: #2A6C66;
-  --lava-4a: #C08257; --lava-4b: #8A5537;
+  --lava-1a: #5B4DAE; --lava-1b: #3A3178;
+  --lava-2a: #7E4568; --lava-2b: #4F2B45;
+  --lava-3a: #A08560; --lava-3b: #6B5840;
 }
-[data-theme="dark"] .fx-lava { opacity: .5; }
+[data-theme="dark"] .fx-lava { opacity: .55; }
 [data-theme="dark"] .fx-glow { opacity: .8; }
 [data-theme="dark"] .form-status.ok { color: #8FD9B6; }
 [data-theme="dark"] .form-status.err { color: #F4A3B8; }
