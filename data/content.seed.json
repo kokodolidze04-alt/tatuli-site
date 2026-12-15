@@ -381,97 +381,172 @@
         "en": "[Client 1]"
       },
       "title": {
-        "ka": "ახალი კოლექციის გაშვება",
-        "en": "New collection launch"
+        "ka": "ინტერიერის ხრიკები: ფარული კარი",
+        "en": "Interior tricks: the hidden door"
       },
       "category": "content",
       "platform": "reels",
       "handle": "@brand",
       "caption": {
-        "ka": "ახალი სეზონი უკვე აქ არის ✨",
-        "en": "The new season is here ✨"
+        "ka": "ფარული კარი, რომელიც სივრცეს ზრდის",
+        "en": "A hidden door that makes the room feel bigger"
       },
       "result": {
         "ka": "",
         "en": ""
       },
-      "video": "",
-      "poster": "",
+      "video": "media/img-3887.mp4",
+      "poster": "media/img-3887.jpg",
       "featured": true
     },
     {
       "id": "p2",
       "client": {
-        "ka": "[კლიენტი 2]",
-        "en": "[Client 2]"
+        "ka": "[კლიენტი 1]",
+        "en": "[Client 1]"
       },
       "title": {
-        "ka": "სარეკლამო კამპანია",
-        "en": "Ad campaign"
+        "ka": "საახალწლო სარეკლამო კამპანია",
+        "en": "New Year ad campaign"
       },
       "category": "ads",
       "platform": "facebook",
       "handle": "@brand",
       "caption": {
-        "ka": "შეთავაზება მხოლოდ ამ კვირაში",
-        "en": "This week only"
+        "ka": "შეთავაზება 31 დეკემბრის ჩათვლით",
+        "en": "Offer valid until 31 December"
       },
       "result": {
         "ka": "",
         "en": ""
       },
-      "video": "",
-      "poster": "",
+      "video": "media/img-3708.mp4",
+      "poster": "media/img-3708.jpg",
       "featured": true
     },
     {
       "id": "p3",
       "client": {
-        "ka": "[კლიენტი 3]",
-        "en": "[Client 3]"
+        "ka": "[კლიენტი 1]",
+        "en": "[Client 1]"
       },
       "title": {
-        "ka": "ბრენდის ისტორია",
-        "en": "Brand story"
+        "ka": "ბუნებრივი ტექსტურები ინტერიერში",
+        "en": "Natural textures in the interior"
       },
-      "category": "brand",
+      "category": "content",
       "platform": "tiktok",
       "handle": "@brand",
       "caption": {
-        "ka": "როგორ დაიწყო ყველაფერი",
-        "en": "How it all started"
+        "ka": "ბუნებრივი ტექსტურები: რატომ მუშაობს",
+        "en": "Natural textures: why they work"
       },
       "result": {
         "ka": "",
         "en": ""
       },
-      "video": "",
-      "poster": "",
+      "video": "media/img-4043.mp4",
+      "poster": "media/img-4043.jpg",
       "featured": true
     },
     {
       "id": "p4",
       "client": {
-        "ka": "[კლიენტი 4]",
-        "en": "[Client 4]"
+        "ka": "[კლიენტი 1]",
+        "en": "[Client 1]"
       },
       "title": {
-        "ka": "პროდუქტის მიმოხილვა",
-        "en": "Product review"
+        "ka": "ინტერიერის ხრიკები: სერია",
+        "en": "Interior tricks: series"
       },
       "category": "content",
-      "platform": "shorts",
+      "platform": "reels",
       "handle": "@brand",
       "caption": {
-        "ka": "სამი მიზეზი, რომ სცადო",
-        "en": "Three reasons to try it"
+        "ka": "01 · დეტალი, რომელიც ყველას ავიწყდება",
+        "en": "01 · The detail everyone forgets"
       },
       "result": {
         "ka": "",
         "en": ""
       },
-      "video": "",
-      "poster": "",
+      "video": "media/img-3760.mp4",
+      "poster": "media/img-3760.jpg",
+      "featured": false
+    },
+    {
+      "id": "p5",
+      "client": {
+        "ka": "[კლიენტი 1]",
+        "en": "[Client 1]"
+      },
+      "title": {
+        "ka": "ექსპერტის რჩევა: დივანი",
+        "en": "Expert tip: the sofa"
+      },
+      "category": "content",
+      "platform": "tiktok",
+      "handle": "@brand",
+      "caption": {
+        "ka": "როგორ ავარჩიოთ კარგი დივანი",
+        "en": "How to choose a good sofa"
+      },
+      "result": {
+        "ka": "",
+        "en": ""
+      },
+      "video": "media/img-4054.mp4",
+      "poster": "media/img-4054.jpg",
+      "featured": false
+    },
+    {
+      "id": "p6",
+      "client": {
+        "ka": "[კლიენტი 2]",
+        "en": "[Client 2]"
+      },
+      "title": {
+        "ka": "ახალი სამზარეულოს პრეზენტაცია",
+        "en": "New kitchen showcase"
+      },
+      "category": "brand",
+      "platform": "stories",
+      "handle": "@brand",
+      "caption": {
+        "ka": "ახალი სამზარეულო, დეტალებამდე",
+        "en": "A new kitchen, down to the details"
+      },
+      "result": {
+        "ka": "",
+        "en": ""
+      },
+      "video": "media/img-3682.mp4",
+      "poster": "media/img-3682.jpg",
+      "featured": false
+    },
+    {
+      "id": "p7",
+      "client": {
+        "ka": "[კლიენტი 1]",
+        "en": "[Client 1]"
+      },
+      "title": {
+        "ka": "მასალის ისტორია: ხე",
+        "en": "Material story: wood"
+      },
+      "category": "brand",
+      "platform": "shorts",
+      "handle": "@brand",
+      "caption": {
+        "ka": "ხის ბუნებრივი ნახატი",
+        "en": "The natural grain of wood"
+      },
+      "result": {
+        "ka": "",
+        "en": ""
+      },
+      "video": "media/img-4055.mp4",
+      "poster": "media/img-4055.jpg",
       "featured": false
     }
   ],

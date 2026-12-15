@@ -5,3 +5,7 @@ uploads/
 __pycache__/
 data/mail.json
 .claude/
+
+# original phone videos (web copies live in public/media)
+video/
+.DS_Store
