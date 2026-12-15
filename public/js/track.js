@@ -4,6 +4,7 @@
    this browser, pages opened, which sections were seen and for how long, and clicks that show
    interest (service cards, portfolio filters, videos with sound, contact buttons). */
 (function () {
+  if (window.TM && TM.state.editing) return;   // visual editor: no banner, nothing counted
   const KEY = "tm_consent";
   const consent = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
   const ka = () => (window.TM && TM.state.lang) !== "en";

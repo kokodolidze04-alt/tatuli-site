@@ -1,18 +1,18 @@
 TM.boot("contact", function () {
-  const { t, esc, state, Sound, track, socialIcons, phoneInfo } = TM, c = state.content, k = c.contact, s = c.site;
+  const { t, esc, state, Sound, track, socialIcons, phoneInfo, ed } = TM, c = state.content, k = c.contact, s = c.site;
 
   // contact card on the right: all social networks, phone and email, always shown
   const rows = [], pi = phoneInfo(s), phone = String(s.phone || "").trim(), email = String(s.email || "").trim();
-  if (pi.whatsapp) rows.push(`<a class="row" href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp<span>${esc(s.whatsapp)}</span></a>`);
-  if (phone) rows.push(`<a class="row" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}">${esc(t(k.labelPhone) || (state.lang === "ka" ? "ტელეფონი" : "Phone"))}<span>${esc(phone)}</span></a>`);
-  if (email) rows.push(`<a class="row" href="mailto:${esc(email)}">${esc(t(k.labelEmail))}<span>${esc(email)}</span></a>`);
+  if (pi.whatsapp) rows.push(`<a class="row" href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener"${ed("site.whatsapp")}>WhatsApp<span>${esc(s.whatsapp)}</span></a>`);
+  if (phone) rows.push(`<a class="row" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}"${ed("site.phone,contact.labelPhone")}>${esc(t(k.labelPhone) || (state.lang === "ka" ? "ტელეფონი" : "Phone"))}<span>${esc(phone)}</span></a>`);
+  if (email) rows.push(`<a class="row" href="mailto:${esc(email)}"${ed("site.email,contact.labelEmail")}>${esc(t(k.labelEmail))}<span>${esc(email)}</span></a>`);
   const icons = socialIcons((s.socials || []).filter(x => x.contact !== false), true);   // admin: "show on the contact page"
   const direct = document.getElementById("direct");
   direct.hidden = !rows.length && !icons;
   direct.closest(".contact-grid").classList.toggle("solo", direct.hidden);
   direct.innerHTML = direct.hidden ? "" : `
-    <h3>${esc(t(k.directTitle))}</h3>
-    ${icons ? `<div class="socials">${icons}</div>` : ""}
+    <h3${ed("contact.directTitle")}>${esc(t(k.directTitle))}</h3>
+    ${icons ? `<div class="socials"${ed("site.socials")}>${icons}</div>` : ""}
     ${rows.join("")}`;
 
   const form = document.getElementById("form");

@@ -2,6 +2,10 @@
 (function () {
   const LANGS = ["ka", "en"];
   const state = { content: null, lang: "ka", muted: false };
+  // Visual editor: the admin panel shows this page in a frame and edits the same content object.
+  const editorHost = (() => { try { return window.parent !== window && window.parent.TMAdmin ? window.parent.TMAdmin : null; } catch (_) { return null; } })();
+  state.editing = !!editorHost;
+  const ed = path => ` data-edit="${path}"`;   // marks a block with the content it shows (used by the visual editor)
 
   // ---------- language ----------
   function pickLang(defaultLang) {
@@ -204,9 +208,9 @@
     const header = document.getElementById("site-header");
     if (header) {
       header.innerHTML = `
-        <a class="brand" href="index.html">${esc(t(c.site.name))}</a>
+        <a class="brand" href="index.html"${ed("site.name")}>${esc(t(c.site.name))}</a>
         <nav class="nav" id="site-nav" aria-label="main">
-          ${links.map(([h, k, id]) => `<a href="${h}" ${id === page ? 'aria-current="page"' : ""}>${esc(t(ui[k]))}</a>`).join("")}
+          ${links.map(([h, k, id]) => `<a href="${h}" ${id === page ? 'aria-current="page"' : ""}${ed("ui." + k)}>${esc(t(ui[k]))}</a>`).join("")}
           <button class="nav-theme" type="button" data-theme-toggle>${esc(themeLabel(true))}</button>
         </nav>
         <div class="nav-tools">
@@ -241,17 +245,17 @@
     if (footer) {
       footer.innerHTML = `
         <div class="foot-main">
-          <a class="brand" href="index.html">${esc(t(c.site.name))}</a>
-          <p>${esc(t(c.site.role))}<br>${esc(t(c.site.location))}</p>
+          <a class="brand" href="index.html"${ed("site.name")}>${esc(t(c.site.name))}</a>
+          <p${ed("site.role,site.location")}>${esc(t(c.site.role))}<br>${esc(t(c.site.location))}</p>
         </div>
-        <div class="foot-links">
+        <div class="foot-links"${ed("site.email,site.phone,site.whatsapp,site.socials")}>
           ${realEmail(c.site.email) ? `<a href="mailto:${esc(realEmail(c.site.email))}">${esc(realEmail(c.site.email))}</a>` : ""}
           ${(() => { const pi = phoneInfo(c.site); return (pi.phone ? `<a href="${esc(pi.phone.href)}">${esc(pi.phone.label)}</a>` : "")
               + (pi.whatsapp ? `<a href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp</a>` : ""); })()}
           ${(c.site.socials || []).filter(realSocial).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("")}
         </div>
         <div class="foot-bottom">
-          <p class="foot-note">© ${new Date().getFullYear()} ${esc(t(c.site.name))}. ${esc(t(ui.footerNote))}</p>
+          <p class="foot-note"${ed("ui.footerNote")}>© ${new Date().getFullYear()} ${esc(t(c.site.name))}. ${esc(t(ui.footerNote))}</p>
           <button type="button" class="foot-cookie" data-cookie-settings>${state.lang === "ka" ? "ქუქი-ფაილები" : "Cookies"}</button>
           <p class="foot-credit">Made with <span aria-label="love">♥</span> by <a href="https://kokoslab.com/index.html" target="_blank" rel="noopener">Kokoslab</a></p>
         </div>`;
@@ -397,7 +401,7 @@
     const cta = plat.sponsored ? `<div class="ph-cta">${state.lang === "ka" ? "გაიგე მეტი" : "Learn more"}</div>` : "";
     const follow = plat.follow ? `<span class="ph-follow">${esc(t(plat.follow))}</span>` : "";
     return `
-      <figure class="phone plat-${esc(p.platform || "reels")}" data-pid="${esc(p.id || "")}" ${opts.attrs || ""}>
+      <figure class="phone plat-${esc(p.platform || "reels")}" data-pid="${esc(p.id || "")}"${(state.content.projects || []).includes(p) ? ed("projects." + state.content.projects.indexOf(p)) : ""} ${opts.attrs || ""}>
         <div class="ph-frame">
           <div class="ph-screen">
             ${media}
@@ -465,7 +469,7 @@
     if (state.content) { setLang(state.lang); return; }   // page switched without reload
     // sound starts off: visitors turn it on themselves with the speaker button
     state.muted = localStorage.getItem("tm_muted") !== "0";
-    try { state.content = await loadContent(); }
+    try { state.content = editorHost ? editorHost.draft : await loadContent(); }
     catch (err) {
       document.body.innerHTML = '<p style="max-width:560px;margin:15vh auto;padding:24px;font:16px/1.6 system-ui">' +
         "საიტის კონტენტი ვერ ჩაიტვირთა. გაუშვი სერვერი (VS Code: ⇧⌘B ან ტერმინალში python3 server.py) და გახსენი http://localhost:8000 — ან Live Server გაუშვი პროექტის მთავარი ფოლდერიდან.</p>";
@@ -477,15 +481,61 @@
     if (s.accent2) document.documentElement.style.setProperty("--brand-accent-2", s.accent2);
     state.lang = pickLang(s.defaultLang);
     // Meta Pixel only after the visitor accepts cookies (js/track.js asks)
-    if (localStorage.getItem("tm_consent") === "yes") initPixel(s.metaPixelId);
+    if (!editorHost && localStorage.getItem("tm_consent") === "yes") initPixel(s.metaPixelId);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Effects stay on even when the phone asks for reduced motion ("Reduce motion" on iPhone,
     // "Remove animations" on Android): typing, the marquee and text fade-ins are kept, and only
     // the big movements (floating, tilting, page curtains, lava) are switched off via .calm.
-    document.documentElement.classList.toggle("fx", s.effects !== false);
+    document.documentElement.classList.toggle("fx", s.effects !== false && !editorHost);   // no animations while editing
+    if (editorHost) startEditing();
     document.documentElement.classList.toggle("calm", reduce);
     setLang(state.lang);
     document.body.classList.add("ready");
+  }
+
+  // ---------- visual editor (inside the admin panel's frame) ----------
+  function startEditing() {
+    const root = document.documentElement;
+    root.classList.add("editing");
+    const target = n => n && n.closest && n.closest("[data-edit], [data-t]");
+    const pathOf = n => n.dataset.edit || n.dataset.t;
+    let hov = null, selected = "";
+    const tip = document.createElement("div"); tip.className = "ed-tip"; tip.hidden = true; document.body.append(tip);
+    const mark = () => document.querySelectorAll(".ed-sel").forEach(n => n.classList.remove("ed-sel"))
+      || (selected && document.querySelectorAll("[data-edit], [data-t]").forEach(n => { if (pathOf(n) === selected) n.classList.add("ed-sel"); }));
+    addEventListener("pointerover", e => {
+      const n = target(e.target);
+      if (n === hov) return;
+      if (hov) hov.classList.remove("ed-hover");
+      hov = n;
+      if (!n) { tip.hidden = true; return; }
+      n.classList.add("ed-hover");
+      tip.textContent = "✎ " + editorHost.labelFor(pathOf(n));
+      const r = n.getBoundingClientRect();
+      tip.style.left = Math.max(6, Math.min(r.left, innerWidth - 200)) + "px";
+      tip.style.top = Math.max(6, r.top - 30) + "px";
+      tip.hidden = false;
+    });
+    addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+    // clicks pick a block to edit; links to our pages still switch pages, other links do nothing
+    addEventListener("click", e => {
+      if (e.target.closest("#site-header .nav-tools")) return;   // language, theme, sound, menu keep working
+      const n = target(e.target);
+      if (n) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        selected = pathOf(n); mark();
+        editorHost.edit(selected);
+        return;
+      }
+      const a = e.target.closest("a[href]");
+      if (!a) return;
+      const url = new URL(a.href, location.href);
+      const ours = url.origin === location.origin && /\/(index|portfolio|contact)\.html$|\/$/.test(url.pathname) && !a.hasAttribute("download");
+      if (!ours && !(url.pathname === location.pathname && url.hash)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    document.addEventListener("submit", e => e.preventDefault(), true);
+    document.addEventListener("tm:render", () => { mark(); editorHost.pageShown(currentPage); });
+    editorHost.attach(window);
   }
 
   // ---------- headlines: shrink to fit on one line ----------
@@ -525,5 +575,5 @@
   addEventListener("resize", queueFit);
   if (document.fonts) document.fonts.ready.then(queueFit);
 
-  window.TM = { marqueeHTML, consentGiven() { if (state.content) initPixel((state.content.settings || {}).metaPixelId); }, boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, phoneInfo, realEmail, filled, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
+  window.TM = { ed, rerender() { if (state.content) setLang(state.lang); }, marqueeHTML, consentGiven() { if (state.content) initPixel((state.content.settings || {}).metaPixelId); }, boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, phoneInfo, realEmail, filled, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
 })();

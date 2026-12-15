@@ -1,7 +1,7 @@
 /* Admin control panel: edits every field of content.json, uploads media, reads messages. */
 (function () {
   const $ = s => document.querySelector(s);
-  let draft = null, dirty = false, tab = "stats", messages = [], statsDays = 30;
+  let draft = null, dirty = false, tab = "visual", messages = [], statsDays = 30;
 
   const LABELS = {
     site: "საიტი", projects: "პროექტები", home: "მთავარი გვერდი", portfolio: "პორტფოლიო", contact: "კონტაქტი", ui: "წარწერები", name: "სახელი და გვარი", role: "პროფესია", location: "ლოკაცია", email: "ელ-ფოსტა", phone: "ტელეფონი",
@@ -32,6 +32,7 @@
     resultLabel: "შედეგის წარწერა", footerNote: "ფუტერის ტექსტი", tapForSound: "ვიდეოს ხმის ღილაკი",
   };
   const TABS = [
+    { id: "visual", title: "✎ საიტის რედაქტირება" },
     { id: "stats", title: "სტატისტიკა" },
     { id: "site", title: "საიტი და კონტაქტები", path: "site" },
     { id: "home", title: "მთავარი გვერდი", path: "home" },
@@ -72,7 +73,7 @@
     const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
     clearTimeout(toast.h); toast.h = setTimeout(() => t.className = "toast", 2600);
   }
-  function markDirty() { dirty = true; $("#save-state").textContent = "შეუნახავი ცვლილებები"; $("#save-state").className = "save-state dirty"; }
+  function markDirty() { queueFrame(); dirty = true; $("#save-state").textContent = "შეუნახავი ცვლილებები"; $("#save-state").className = "save-state dirty"; }
   async function api(method, url, body) {
     const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({}));
@@ -183,7 +184,8 @@
       const make = TEMPLATES[key] || (() => JSON.parse(JSON.stringify(arr[0] || bi())));
       box.append(el("button", { type: "button", class: "add", onclick: () => { arr.push(make()); markDirty(); draw(arr.length - 1); } }, "+ დამატება"));
     };
-    draw(-1);
+    draw(opts.open ?? -1);
+    if (opts.open != null) setTimeout(() => { const o = box.querySelector("details[open]"); if (o) o.scrollIntoView({ block: "start" }); }, 30);
     return el("div", { class: "f" }, el("span", { class: "lab" }, label(key)), box);
   }
   function renderValue(parent, obj, key) {
@@ -295,6 +297,85 @@
       } }, "ჩამოტვირთვა"));
     panel.append(mail, sound, motion, look, meta, sec, backup);
   }
+
+  // ---------- visual editor: the real site in a frame, click a block to edit it ----------
+  const visual = { frame: null, win: null, page: "home", device: "desktop", drawer: null, path: "" };
+  const PAGES_V = [["home", "მთავარი", "index.html"], ["portfolio", "პორტფოლიო", "portfolio.html"], ["contact", "კონტაქტი", "contact.html"]];
+  let frameTimer = 0;
+  function queueFrame() {
+    clearTimeout(frameTimer);
+    frameTimer = setTimeout(() => { try { if (visual.win && visual.win.TM) visual.win.TM.rerender(); } catch (_) {} }, 220);
+  }
+  // "home.tracks.0.items.1" -> where it lives in the content
+  function resolve(path) {
+    const parts = path.split(".");
+    let obj = draft;
+    for (let i = 0; i < parts.length - 1; i++) { if (obj == null) return null; obj = obj[parts[i]]; }
+    const last = parts[parts.length - 1];
+    if (obj == null) return null;
+    if (/^\d+$/.test(last)) {   // an item in a list: show the whole list with this item open
+      let parent = draft; for (let i = 0; i < parts.length - 2; i++) parent = parent[parts[i]];
+      return { list: true, parent, key: parts[parts.length - 2], index: +last };
+    }
+    return { list: false, parent: obj, key: last };
+  }
+  function labelFor(path) {
+    return path.split(",").map(p => {
+      const r = resolve(p.trim()); if (!r) return p;
+      if (r.list) { const item = r.parent[r.key][r.index]; return label(r.key) + " · " + itemTitle(item, r.index); }
+      return label(r.key);
+    }).join(" + ");
+  }
+  function openEditor(path) {
+    visual.path = path;
+    const d = visual.drawer; if (!d) return;
+    d.innerHTML = "";
+    d.append(el("div", { class: "vd-head" }, el("b", {}, labelFor(path)),
+      el("button", { type: "button", class: "mini", onclick: () => { visual.path = ""; drawerHint(); } }, "დახურვა")));
+    const body = el("div", { class: "vd-body" });
+    path.split(",").forEach(p => {
+      const r = resolve(p.trim());
+      if (!r) return;
+      if (r.parent[r.key] === undefined) r.parent[r.key] = /Title$|^(title|intro|text|lead|download)$/.test(r.key) ? bi() : "";
+      if (r.list) body.append(arrayEditor(r.parent, r.key, { open: r.index, preview: r.key === "projects" }));
+      else renderValue(body, r.parent, r.key);
+    });
+    d.append(body);
+    d.append(el("p", { class: "hint vd-foot" }, "ცვლილება საიტზე მაშინვე ჩანს. ბოლოს დააჭირე „შენახვა“-ს (ან ⌘S)."));
+  }
+  function drawerHint() {
+    const d = visual.drawer; if (!d) return;
+    d.innerHTML = "";
+    d.append(el("div", { class: "vd-empty" },
+      el("b", {}, "დააკლიკე ნებისმიერ ბლოკს"),
+      el("p", {}, "ტექსტს, ფოტოს, ვიდეოს, ღილაკს ან ჩამონათვალს საიტზე. აქ გაიხსნება მისი ველები ქართულად და ინგლისურად, ცვლილება კი იქვე გამოჩნდება."),
+      el("p", {}, "გვერდებს შორის გადასასვლელად ზემოთ აირჩიე: მთავარი, პორტფოლიო ან კონტაქტი. ფერები, მეილი და სხვა პარამეტრები მარცხენა მენიუშია.")));
+  }
+  function visualTab(panel) {
+    const pageBtns = el("div", { class: "seg" }, PAGES_V.map(([id, txt, href]) =>
+      el("button", { type: "button", "aria-pressed": String(visual.page === id), "data-page": id, onclick: () => { visual.page = id; visual.frame.src = href; } }, txt)));
+    const devBtns = el("div", { class: "seg" }, [["desktop", "კომპიუტერი"], ["mobile", "ტელეფონი"]].map(([id, txt]) =>
+      el("button", { type: "button", "aria-pressed": String(visual.device === id), onclick: e => {
+        visual.device = id; stage.classList.toggle("mobile", id === "mobile");
+        devBtns.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+      } }, txt)));
+    const frame = el("iframe", { class: "vframe", title: "საიტის გადახედვა", src: (PAGES_V.find(x => x[0] === visual.page) || PAGES_V[0])[2] });
+    const stage = el("div", { class: "vstage" + (visual.device === "mobile" ? " mobile" : "") }, frame);
+    const drawer = el("aside", { class: "vdrawer" });
+    visual.frame = frame; visual.drawer = drawer; visual.win = null;
+    panel.append(el("div", { class: "visual" }, el("div", { class: "vbar" }, pageBtns, devBtns), el("div", { class: "vmain" }, stage, drawer)));
+    visual.path ? openEditor(visual.path) : drawerHint();
+  }
+  window.TMAdmin = {
+    get draft() { return draft; },
+    attach(win) { visual.win = win; },
+    labelFor,
+    edit(path) { openEditor(path); },
+    pageShown(page) {
+      visual.page = page;
+      document.querySelectorAll(".vbar [data-page]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === page)));
+    },
+  };
 
   // ---------- statistics ----------
   const SEC_LABEL = { hero: "მთავარი ბლოკი (პირველი ეკრანი)", work: "ნამუშევრები", services: "სერვისები", process: "როგორ ვმუშაობთ",
@@ -479,6 +560,9 @@
     $("#tab-title").textContent = tb.title;
     const panel = $("#panel"); panel.innerHTML = "";
     $("#save").hidden = tab === "messages" || tab === "stats";
+    document.body.classList.toggle("visual-mode", tab === "visual");
+    if (tab !== "visual") visual.frame = null;
+    if (tab === "visual") return visualTab(panel);
     if (tab === "stats") return statsTab(panel);
     if (tab === "settings") return settingsTab(panel);
     if (tab === "messages") return messagesTab(panel);

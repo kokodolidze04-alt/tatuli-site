@@ -126,3 +126,28 @@ body.admin { background: #F2F0F8; font-size: 15px; }
   .bi, .proj-wrap { grid-template-columns: 1fr; }
   .proj-wrap .phone { position: static; }
 }
+
+/* ---------- visual editor ---------- */
+body.visual-mode .main { padding-right: 20px; }
+body.visual-mode .bar { margin-bottom: 14px; }
+body.visual-mode .panel { max-width: none; }
+.visual { display: grid; gap: 12px; }
+.vbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; font: 500 .92rem var(--body); cursor: pointer; color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.vmain { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; height: calc(100vh - 160px); min-height: 520px; }
+.vstage { background: #E4E0EF; border-radius: 16px; overflow: hidden; display: flex; justify-content: center; border: 1.5px solid var(--line); }
+.vframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; transition: width .3s ease; }
+.vstage.mobile { padding: 16px 0; }
+.vstage.mobile .vframe { width: 390px; border-radius: 28px; box-shadow: 0 20px 50px -24px rgba(26,18,51,.5); }
+.vdrawer { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; overflow: auto; display: flex; flex-direction: column; }
+.vd-head { position: sticky; top: 0; z-index: 2; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.vd-head b { font-size: 1rem; }
+.vd-body { padding: 16px 18px; display: grid; gap: 4px; }
+.vd-body .bi { grid-template-columns: 1fr; }
+.vd-body .proj-wrap { grid-template-columns: 1fr; }
+.vd-foot { padding: 0 18px 18px; margin: 0; }
+.vd-empty { padding: 28px 24px; color: var(--mute); display: grid; gap: 10px; }
+.vd-empty b { color: var(--ink); font-size: 1.1rem; }
+@media (max-width: 1100px) { .vmain { grid-template-columns: 1fr; height: auto; } .vstage { height: 70vh; } .vdrawer { max-height: 70vh; } }

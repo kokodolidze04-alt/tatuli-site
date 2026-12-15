@@ -6,7 +6,7 @@
 
   window.TMintro = function () {
     const { t, esc, state } = TM, c = state.content, h = c.home || {}, s = c.settings || {};
-    if (shown || s.introPopup === false || sessionStorage.getItem("tm_welcome")) return;
+    if (shown || state.editing || s.introPopup === false || sessionStorage.getItem("tm_welcome")) return;
     shown = true;
     sessionStorage.setItem("tm_welcome", "1");
 

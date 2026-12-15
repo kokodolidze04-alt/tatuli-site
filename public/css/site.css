@@ -777,3 +777,10 @@ body { position: relative; isolation: isolate; }
   .cv-actions .btn { flex: 1 1 auto; }
   .pf-marquee { margin-bottom: 32px; }
 }
+
+/* ---------- visual editor (admin panel frame) ---------- */
+.editing [data-edit], .editing [data-t] { cursor: pointer; }
+.editing .ed-hover { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 4px; }
+.editing .ed-sel { outline: 2.5px solid var(--accent) !important; outline-offset: 4px; border-radius: 4px; }
+.ed-tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--accent); color: #fff; font: 600 12px/1 var(--body); padding: 6px 9px; border-radius: 6px; white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.ed-tip[hidden] { display: none; }
