@@ -1,7 +1,7 @@
 /* Admin control panel: edits every field of content.json, uploads media, reads messages. */
 (function () {
   const $ = s => document.querySelector(s);
-  let draft = null, dirty = false, tab = "site", messages = [];
+  let draft = null, dirty = false, tab = "stats", messages = [], statsDays = 30;
 
   const LABELS = {
     site: "საიტი", projects: "პროექტები", home: "მთავარი გვერდი", portfolio: "პორტფოლიო", contact: "კონტაქტი", ui: "წარწერები", name: "სახელი და გვარი", role: "პროფესია", location: "ლოკაცია", email: "ელ-ფოსტა", phone: "ტელეფონი",
@@ -26,6 +26,7 @@
     resultLabel: "შედეგის წარწერა", footerNote: "ფუტერის ტექსტი", tapForSound: "ვიდეოს ხმის ღილაკი",
   };
   const TABS = [
+    { id: "stats", title: "სტატისტიკა" },
     { id: "site", title: "საიტი და კონტაქტები", path: "site" },
     { id: "home", title: "მთავარი გვერდი", path: "home" },
     { id: "projects", title: "პროექტები და ვიდეოები", path: "projects" },
@@ -286,6 +287,153 @@
     panel.append(mail, sound, motion, look, meta, sec, backup);
   }
 
+  // ---------- statistics ----------
+  const SEC_LABEL = { hero: "მთავარი ბლოკი (პირველი ეკრანი)", work: "ნამუშევრები", services: "სერვისები", process: "როგორ ვმუშაობთ",
+    about: "ჩემ შესახებ", cta: "ბოლო ბლოკი („მომწერე“)", head: "გვერდის სათაური", grid: "ვიდეოები", form: "საკონტაქტო ფორმა" };
+  const PAGE_LABEL = { home: "მთავარი", portfolio: "პორტფოლიო", contact: "კონტაქტი" };
+  const PAGE_SECS = { home: ["hero", "work", "services", "process", "about", "cta"], portfolio: ["head", "grid", "cta"], contact: ["head", "form"] };
+  const CONTACT_LABEL = { email: "ელ-ფოსტა", phone: "ტელეფონი", whatsapp: "WhatsApp" };
+  const fmtTime = s => s >= 60 ? `${Math.floor(s / 60)} წთ ${s % 60} წმ` : `${s} წმ`;
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const tr = v => (v && typeof v === "object") ? (v.ka || v.en || "") : (v || "");
+
+  // horizontal bars, one series, value labels on the right
+  function hbars(rows, opts) {
+    opts = opts || {};
+    rows = rows.filter(r => r.value > 0 || opts.keepZero);
+    if (!rows.length) return el("p", { class: "st-none" }, opts.empty || "ჯერ მონაცემი არ არის");
+    const max = opts.max || Math.max(...rows.map(r => r.value), 1);
+    return el("div", { class: "hbars" }, rows.map(r => el("div", { class: "hb", title: r.title || `${r.label}: ${r.text || r.value}` },
+      el("span", { class: "hb-l" }, r.label),
+      el("span", { class: "hb-track" }, el("i", { style: `width:${Math.max(r.value ? 2 : 0, r.value / max * 100)}%` })),
+      el("b", { class: "hb-v" }, r.text || String(r.value)))));
+  }
+  // daily visitors: vertical bars with a hover tooltip
+  function dailyChart(series) {
+    const W = 760, H = 200, padL = 34, padB = 26, padT = 10;
+    const max = Math.max(4, ...series.map(d => d.visitors));
+    const step = Math.pow(10, Math.floor(Math.log10(max))) * (max / Math.pow(10, Math.floor(Math.log10(max))) > 5 ? 2 : 1);
+    const top = Math.ceil(max / step) * step;
+    const bw = (W - padL) / series.length, gap = Math.min(4, bw * 0.25);
+    const y = v => padT + (H - padT - padB) * (1 - v / top);
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "st-chart"); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "ვიზიტორები დღეების მიხედვით");
+    const add = (tag, attrs, text) => { const n = document.createElementNS(ns, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; svg.append(n); return n; };
+    for (let v = 0; v <= top; v += step) {
+      add("line", { x1: padL, x2: W, y1: y(v), y2: y(v), class: v ? "grid" : "base" });
+      add("text", { x: padL - 8, y: y(v) + 4, class: "ax", "text-anchor": "end" }, String(v));
+    }
+    const every = Math.ceil(series.length / 8);
+    const tip = el("div", { class: "st-tip", hidden: true });
+    series.forEach((d, i) => {
+      const x = padL + i * bw + gap / 2, w = Math.max(1, bw - gap);
+      if (d.visitors) {
+        const r = Math.min(4, w / 2);
+        add("path", { class: "bar", d: `M${x},${y(0)} V${y(d.visitors) + r} q0,-${r} ${r},-${r} h${w - 2 * r} q${r},0 ${r},${r} V${y(0)} Z` });
+      }
+      if (i % every === 0 || (i === series.length - 1 && i % every >= every * 0.6)) {
+        const [, m, dd] = d.date.split("-");
+        add("text", { x: x + w / 2, y: H - 8, class: "ax", "text-anchor": "middle" }, `${+dd}.${m}`);
+      }
+      const hit = add("rect", { x: padL + i * bw, y: 0, width: bw, height: H - padB, class: "hit" });
+      hit.addEventListener("mouseenter", () => {
+        tip.hidden = false;
+        tip.innerHTML = "";
+        tip.append(el("b", {}, new Date(d.date + "T12:00").toLocaleDateString("ka-GE", { day: "numeric", month: "long" })),
+          el("span", {}, `ვიზიტორი: ${d.visitors}`), el("span", {}, `გვერდის ნახვა: ${d.pageviews}`));
+        tip.style.left = `${(padL + i * bw + bw / 2) / W * 100}%`;
+        hit.classList.add("on");
+      });
+      hit.addEventListener("mouseleave", () => { tip.hidden = true; hit.classList.remove("on"); });
+    });
+    return el("div", { class: "st-chart-wrap" }, svg, tip);
+  }
+
+  async function statsTab(panel) {
+    const head = el("div", { class: "st-range" }, [7, 30, 90].map(d =>
+      el("button", { type: "button", class: "mini", "aria-pressed": String(d === statsDays), onclick: () => { statsDays = d; render(); } }, `${d} დღე`)));
+    panel.append(head);
+    let s;
+    try { s = await api("GET", "/api/admin/stats?days=" + statsDays); } catch (e) { return panel.append(el("div", { class: "empty" }, "სტატისტიკა ვერ ჩაიტვირთა: " + e.message)); }
+    if (tab !== "stats") return;
+
+    const consentTotal = s.consent.yes + s.consent.no;
+    panel.append(el("p", { class: "hint", style: "margin:0" },
+      "ითვლება მხოლოდ ის ვიზიტორები, ვინც ქუქი-ფაილებზე თანხმობა მისცა. პირადი მონაცემები და IP მისამართები არ ინახება."));
+    const tiles = [
+      ["ვიზიტორი", s.visitors, "სხვადასხვა ადამიანი (ბრაუზერი)"],
+      ["ვიზიტი", s.sessions, "შესვლა საიტზე"],
+      ["გვერდის ნახვა", s.pageviews, ""],
+      ["საშუალო დრო საიტზე", fmtTime(s.avgTime), "ერთ ვიზიტზე"],
+      ["თანხმობა ქუქიზე", consentTotal ? pct(s.consent.yes, consentTotal) + "%" : "—", consentTotal ? `${s.consent.yes} თანხმობა · ${s.consent.no} უარი` : "ჯერ არავის აურჩევია"],
+    ];
+    panel.append(el("div", { class: "st-tiles" }, tiles.map(([l, v, n]) => el("div", { class: "st-tile" }, el("span", {}, l), el("b", {}, String(v)), n ? el("small", {}, n) : null))));
+
+    panel.append(el("div", { class: "card" }, el("h2", {}, "ვიზიტორები დღეების მიხედვით"),
+      s.visitors ? dailyChart(s.series) : el("p", { class: "st-none" }, "ამ პერიოდში ჯერ ვიზიტორი არ ყოფილა.")));
+
+    // where people stop
+    const stop = el("div", { class: "card" }, el("h2", {}, "სად ჩერდებიან"));
+    stop.append(el("p", { class: "hint" }, "რამდენმა % ჩაიარა თითოეულ ბლოკამდე. სადაც ზოლი უცებ მოკლდება, იქ ტოვებენ გვერდს."));
+    Object.keys(PAGE_SECS).forEach(p => {
+      const n = (s.pageLeaves || {})[p] || 0;
+      if (!n) return;
+      const reach = (s.reach || {})[p] || {}, exits = (s.exits || {})[p] || {}, time = (s.secTime || {})[p] || {};
+      const topExit = Object.entries(exits).sort((a, b) => b[1] - a[1])[0];
+      stop.append(el("h3", { class: "st-sub" }, `${PAGE_LABEL[p]} · ${n} ნახვა · საშ. ${fmtTime(s.pages[p].avgTime)}`),
+        hbars(PAGE_SECS[p].map(k => ({ label: SEC_LABEL[k], value: pct(reach[k] || 0, n), text: `${pct(reach[k] || 0, n)}%`,
+          title: `${SEC_LABEL[k]}: ნახა ${reach[k] || 0} / ${n}, საშ. ${fmtTime(Math.round((time[k] || 0) / Math.max(1, reach[k] || 0)))}` })), { max: 100, keepZero: true }),
+        topExit ? el("p", { class: "st-note" }, `ყველაზე ხშირად აქ ჩერდებიან და ტოვებენ: `, el("b", {}, SEC_LABEL[topExit[0]] || topExit[0]), ` (${pct(topExit[1], n)}%)`) : null);
+    });
+    if (stop.children.length === 2) stop.append(el("p", { class: "st-none" }, "ჯერ მონაცემი არ არის"));
+    panel.append(stop);
+
+    // interest
+    const tracks = (draft.home && draft.home.tracks) || [], cats = (draft.portfolio && draft.portfolio.categories) || [];
+    const projects = draft.projects || [];
+    const I = s.interests || {};
+    const interest = el("div", { class: "card" }, el("h2", {}, "რომელი სერვისით ინტერესდებიან"));
+    interest.append(el("h3", { class: "st-sub" }, "მიმართულებები"),
+      el("p", { class: "hint" }, "ვინ ათვალიერა სერვისის ბარათი 3 წამზე მეტხანს, და ვინ დააჭირა მას მთავარ ბლოკში."),
+      hbars(tracks.map(t => ({ label: tr(t.title) + " · ათვალიერეს", value: (s.svcViewers || {})[t.id] || 0 }))
+        .concat(tracks.map(t => ({ label: tr(t.title) + " · დააჭირეს", value: (I.track || {})[t.id] || 0 })))));
+    interest.append(el("h3", { class: "st-sub" }, "პორტფოლიოს ფილტრები"),
+      hbars(cats.map(k => ({ label: tr(k.label), value: (I.filter || {})[k.id] || 0 })), { empty: "ფილტრით ჯერ არავის უძებნია" }));
+    interest.append(el("h3", { class: "st-sub" }, "ვიდეოები, რომლებსაც ხმით უყურეს"),
+      hbars(Object.entries(I.video || {}).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, v]) => {
+        const p = projects.find(x => x.id === id);
+        return { label: p ? (tr(p.title) || id) : id, value: v };
+      }), { empty: "ჯერ არავის ჩაურთავს ვიდეოს ხმა" }));
+    panel.append(interest);
+
+    // contact
+    const ctaTotal = Object.values(s.ctas || {}).reduce((a, b) => a + b, 0);
+    const contact = el("div", { class: "card" }, el("h2", {}, "დაკავშირება"));
+    contact.append(el("div", { class: "st-tiles small" },
+      el("div", { class: "st-tile" }, el("span", {}, "ფორმა გამოაგზავნეს"), el("b", {}, String(s.leads))),
+      el("div", { class: "st-tile" }, el("span", {}, "„დავიწყოთ / მომწერე“ დააჭირეს"), el("b", {}, String(ctaTotal))),
+      el("div", { class: "st-tile" }, el("span", {}, "კონტაქტზე დააჭირეს"), el("b", {}, String(Object.values(s.contacts || {}).reduce((a, b) => a + b, 0))))));
+    contact.append(el("h3", { class: "st-sub" }, "საიდან დააჭირეს „დავიწყოთ / მომწერე“"),
+      hbars(Object.entries(s.ctas || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: SEC_LABEL[k] || "მენიუ / სხვა", value: v }))),
+      el("h3", { class: "st-sub" }, "რით დაუკავშირდნენ"),
+      hbars(Object.entries(s.contacts || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: CONTACT_LABEL[k] || k, value: v }))));
+    panel.append(contact);
+
+    // audience
+    const aud = el("div", { class: "card" }, el("h2", {}, "საიდან მოდიან და რით"));
+    const refs = Object.entries(s.refs || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const direct = Math.max(0, s.sessions - refs.reduce((a, r) => a + r[1], 0));
+    aud.append(el("h3", { class: "st-sub" }, "წყარო"),
+      hbars([{ label: "პირდაპირ (ბმულით ან მისამართით)", value: direct }].concat(refs.map(([k, v]) => ({ label: k, value: v }))).sort((a, b) => b.value - a.value)),
+      el("h3", { class: "st-sub" }, "მოწყობილობა"),
+      hbars([{ label: "ტელეფონი", value: (s.devices || {}).mobile || 0 }, { label: "კომპიუტერი", value: (s.devices || {}).desktop || 0 }]),
+      el("h3", { class: "st-sub" }, "გვერდები"),
+      hbars(Object.keys(PAGE_LABEL).map(p => ({ label: PAGE_LABEL[p], value: s.pages[p].views, text: `${s.pages[p].views} · საშ. ${fmtTime(s.pages[p].avgTime)}` }))));
+    panel.append(aud);
+  }
+
   async function messagesTab(panel) {
     try { messages = await api("GET", "/api/admin/messages"); } catch (_) { return; }
     drawTabs();
@@ -320,7 +468,8 @@
     const tb = TABS.find(x => x.id === tab);
     $("#tab-title").textContent = tb.title;
     const panel = $("#panel"); panel.innerHTML = "";
-    $("#save").hidden = tab === "messages";
+    $("#save").hidden = tab === "messages" || tab === "stats";
+    if (tab === "stats") return statsTab(panel);
     if (tab === "settings") return settingsTab(panel);
     if (tab === "messages") return messagesTab(panel);
     const card = el("div", { class: "card" });

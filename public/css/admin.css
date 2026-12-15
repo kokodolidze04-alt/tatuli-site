@@ -80,6 +80,40 @@ body.admin { background: #F2F0F8; font-size: 15px; }
 .msg .acts { display: flex; gap: 8px; margin-top: 12px; }
 .empty { color: var(--mute); padding: 30px; text-align: center; background: #fff; border-radius: 14px; border: 1.5px dashed var(--line); }
 
+/* ---------- statistics ---------- */
+.st-range { display: flex; gap: 6px; }
+.st-range .mini { padding: 7px 14px; font-size: .88rem; }
+.st-range .mini[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.st-tile { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.st-tiles.small .st-tile { background: #FBFAFF; }
+.st-tile span { color: var(--mute); font-size: .85rem; font-weight: 500; }
+.st-tile b { font-family: var(--display); font-variation-settings: "wdth" 72; font-weight: 800; font-size: 1.9rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.st-tile small { color: var(--mute); font-size: .78rem; }
+.st-sub { font-size: 1rem; font-variation-settings: "wdth" 85; margin: 18px 0 10px; }
+.card > .st-sub:first-of-type { margin-top: 4px; }
+.st-note { margin-top: 10px; font-size: .9rem; color: var(--mute); }
+.st-note b { color: var(--ink); }
+.st-none { color: var(--mute); font-size: .9rem; }
+.hbars { display: grid; gap: 8px; }
+.hb { display: grid; grid-template-columns: minmax(120px, 230px) 1fr 92px; gap: 12px; align-items: center; font-size: .9rem; }
+.hb-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-track { height: 12px; background: #EFECF6; border-radius: 4px; overflow: hidden; }
+.hb-track i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.hb-v { text-align: right; font-variant-numeric: tabular-nums; font-size: .88rem; }
+.st-chart-wrap { position: relative; }
+.st-chart { width: 100%; height: auto; display: block; }
+.st-chart .grid { stroke: #ECE9F3; stroke-width: 1; }
+.st-chart .base { stroke: #CFC9DD; stroke-width: 1; }
+.st-chart .ax { fill: var(--mute); font: 500 11px var(--body); }
+.st-chart .bar { fill: var(--accent); }
+.st-chart .hit { fill: transparent; cursor: default; }
+.st-chart .hit.on { fill: rgba(91, 79, 196, .07); }
+.st-tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 12px;
+  font-size: .82rem; display: grid; gap: 2px; pointer-events: none; white-space: nowrap; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); }
+.st-tip[hidden] { display: none; }
+@media (max-width: 600px) { .hb { grid-template-columns: 1fr 64px; } .hb-track { grid-column: 1 / -1; grid-row: 2; } }
+
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 30px); opacity: 0; background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; transition: .25s; pointer-events: none; z-index: 99; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.err { background: #c0264b; }

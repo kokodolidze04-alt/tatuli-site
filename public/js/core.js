@@ -252,6 +252,7 @@
         </div>
         <div class="foot-bottom">
           <p class="foot-note">© ${new Date().getFullYear()} ${esc(t(c.site.name))}. ${esc(t(ui.footerNote))}</p>
+          <button type="button" class="foot-cookie" data-cookie-settings>${state.lang === "ka" ? "ქუქი-ფაილები" : "Cookies"}</button>
           <p class="foot-credit">Made with <span aria-label="love">♥</span> by <a href="https://kokoslab.com/index.html" target="_blank" rel="noopener">Kokoslab</a></p>
         </div>`;
     }
@@ -386,7 +387,7 @@
     const cta = plat.sponsored ? `<div class="ph-cta">${state.lang === "ka" ? "გაიგე მეტი" : "Learn more"}</div>` : "";
     const follow = plat.follow ? `<span class="ph-follow">${esc(t(plat.follow))}</span>` : "";
     return `
-      <figure class="phone plat-${esc(p.platform || "reels")}" ${opts.attrs || ""}>
+      <figure class="phone plat-${esc(p.platform || "reels")}" data-pid="${esc(p.id || "")}" ${opts.attrs || ""}>
         <div class="ph-frame">
           <div class="ph-screen">
             ${media}
@@ -465,7 +466,8 @@
     if (s.accent) document.documentElement.style.setProperty("--brand-accent", s.accent);
     if (s.accent2) document.documentElement.style.setProperty("--brand-accent-2", s.accent2);
     state.lang = pickLang(s.defaultLang);
-    initPixel(s.metaPixelId);
+    // Meta Pixel only after the visitor accepts cookies (js/track.js asks)
+    if (localStorage.getItem("tm_consent") === "yes") initPixel(s.metaPixelId);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Effects stay on even when the phone asks for reduced motion ("Reduce motion" on iPhone,
     // "Remove animations" on Android): typing, the marquee and text fade-ins are kept, and only
@@ -513,5 +515,5 @@
   addEventListener("resize", queueFit);
   if (document.fonts) document.fonts.ready.then(queueFit);
 
-  window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, phoneInfo, realEmail, filled, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
+  window.TM = { consentGiven() { if (state.content) initPixel((state.content.settings || {}).metaPixelId); }, boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, phoneInfo, realEmail, filled, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
 })();

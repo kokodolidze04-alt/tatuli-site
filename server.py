@@ -41,6 +41,7 @@ SEED_FILE = os.path.join(ROOT, "data", "content.seed.json")   # starting content
 MESSAGES_FILE = os.path.join(DATA, "messages.json")
 ADMIN_FILE = os.path.join(DATA, "admin.json")
 MAIL_FILE = os.path.join(DATA, "mail.json")      # private SMTP settings, never served
+EVENTS_FILE = os.path.join(DATA, "events.jsonl")  # visitor statistics (only visitors who accepted cookies)
 
 MAX_JSON = 2 * 1024 * 1024          # 2 MB for content / forms
 MAX_UPLOAD = 600 * 1024 * 1024      # 600 MB per video
@@ -57,6 +58,7 @@ mimetypes.add_type("application/javascript", ".js")
 lock = threading.Lock()
 sessions = {}                       # token -> expiry
 contact_hits = {}                   # ip -> [timestamps]
+track_hits = {}                     # ip -> [timestamps]
 
 
 # ---------- storage helpers ----------
@@ -103,6 +105,158 @@ def bootstrap():
             print("Admin password set from ADMIN_PASSWORD.", flush=True)
         else:
             print("!! Admin panel is locked: start once with ADMIN_PASSWORD='...' (8+ chars).", flush=True)
+
+
+# ---------- visitor statistics ----------
+EVENT_TYPES = {"pv", "leave", "int", "cta", "contact", "lead", "consent"}
+SEC_IDS = {"hero", "work", "services", "process", "about", "cta", "head", "grid", "form"}
+PAGES = {"home", "portfolio", "contact"}
+
+
+def clean_id(v):
+    v = str(v or "")
+    return v if re.fullmatch(r"[a-z0-9]{8,32}", v) else ""
+
+
+def clean_str(v, n=60):
+    return re.sub(r"[^\w .:/@+#-]", "", str(v or ""), flags=re.UNICODE)[:n]
+
+
+def clean_event(ev):
+    if not isinstance(ev, dict) or ev.get("t") not in EVENT_TYPES:
+        return None
+    t = ev["t"]
+    e = {"t": t}
+    if t == "consent":
+        e["v"] = "yes" if ev.get("v") == "yes" else "no"
+        return e
+    page = ev.get("p")
+    if page not in PAGES:
+        return None
+    e["p"] = page
+    e["pv"] = clean_id(ev.get("pv"))
+    if t == "pv":
+        e["ref"] = clean_str(ev.get("ref"), 80).lower()
+        e["dev"] = "mobile" if ev.get("dev") == "mobile" else "desktop"
+        e["lang"] = "en" if ev.get("lang") == "en" else "ka"
+    elif t == "leave":
+        e["dur"] = max(0, min(3600, int(ev.get("dur") or 0)))
+        e["scroll"] = max(0, min(100, int(ev.get("scroll") or 0)))
+        e["last"] = ev.get("last") if ev.get("last") in SEC_IDS else ""
+        e["reached"] = [x for x in (ev.get("reached") or []) if x in SEC_IDS][:12]
+        secs = {}
+        for k, v in (ev.get("secs") or {}).items():
+            k = clean_str(k, 24)
+            if k and (k in SEC_IDS or k.startswith("svc:")):
+                secs[k] = max(0, min(3600, int(v or 0)))
+        e["secs"] = secs
+    else:
+        e["k"] = clean_str(ev.get("k"), 20)
+        e["v"] = clean_str(ev.get("v"), 60)
+        e["sec"] = ev.get("sec") if ev.get("sec") in SEC_IDS else ""
+    return e
+
+
+def read_events(since):
+    out = []
+    try:
+        with open(EVENTS_FILE, "r", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if e.get("ts", 0) >= since:
+                    out.append(e)
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def build_stats(days):
+    now = time.time()
+    day0 = time.localtime(now)
+    start_midnight = time.mktime((day0.tm_year, day0.tm_mon, day0.tm_mday, 0, 0, 0, 0, 0, -1)) - (days - 1) * 86400
+    evs = read_events(start_midnight)
+    count = lambda: {}
+    def inc(d, k, n=1):
+        d[k] = d.get(k, 0) + n
+
+    # last "leave" per page view wins (the page may report again after the tab comes back)
+    leaves = {}
+    visitors, sessions = set(), set()
+    pvs, pages, refs, devs, langs = 0, count(), count(), count(), count()
+    daily = {}
+    consent = {"yes": 0, "no": 0}
+    interests, ctas, contacts, leads = {}, count(), count(), 0
+    dev_seen = set()
+    for e in evs:
+        t = e.get("t")
+        if t == "consent":
+            inc(consent, e.get("v", "no"))
+            continue
+        vid, sid = e.get("vid"), e.get("sid")
+        if t == "pv":
+            pvs += 1
+            visitors.add(vid); sessions.add(sid)
+            inc(pages, e.get("p"))
+            if e.get("ref"):
+                inc(refs, e["ref"])
+            if sid not in dev_seen:   # device and language once per visit
+                dev_seen.add(sid)
+                inc(devs, e.get("dev", "desktop")); inc(langs, e.get("lang", "ka"))
+            d = time.strftime("%Y-%m-%d", time.localtime(e["ts"]))
+            day = daily.setdefault(d, {"v": set(), "pv": 0})
+            day["v"].add(vid); day["pv"] += 1
+        elif t == "leave":
+            leaves[(sid, e.get("pv") or e.get("ts"))] = e
+        elif t == "int":
+            inc(interests.setdefault(e.get("k", ""), {}), e.get("v", ""))
+        elif t == "cta":
+            inc(ctas, e.get("sec") or "other")
+        elif t == "contact":
+            inc(contacts, e.get("v", ""))
+        elif t == "lead":
+            leads += 1
+
+    # time on site per session, page timing, where people stop on each page
+    sess_time, page_time, page_n = {}, count(), count()
+    reach, exits, sec_time, home_leaves = {}, {}, {}, {}
+    for (sid, _), e in leaves.items():
+        p = e.get("p")
+        inc(sess_time, sid, e.get("dur", 0))
+        inc(page_time, p, e.get("dur", 0)); inc(page_n, p)
+        inc(home_leaves, p)
+        for s_ in e.get("reached", []):
+            inc(reach.setdefault(p, {}), s_)
+        if e.get("last"):
+            inc(exits.setdefault(p, {}), e["last"])
+        for k, v in (e.get("secs") or {}).items():
+            inc(sec_time.setdefault(p, {}), k, v)
+    # service directions: seconds spent on each service card, per visitor who looked at it for 3 s+
+    svc_viewers = {}
+    for (sid, _), e in leaves.items():
+        for k, v in (e.get("secs") or {}).items():
+            if k.startswith("svc:") and v >= 3:
+                inc(svc_viewers, k[4:])
+
+    series = []
+    for i in range(days):
+        d = time.strftime("%Y-%m-%d", time.localtime(start_midnight + i * 86400 + 3600))
+        day = daily.get(d)
+        series.append({"date": d, "visitors": len(day["v"]) if day else 0, "pageviews": day["pv"] if day else 0})
+    n_sess = len(sess_time)
+    return {
+        "days": days,
+        "visitors": len(visitors), "sessions": len(sessions), "pageviews": pvs,
+        "avgTime": round(sum(sess_time.values()) / n_sess) if n_sess else 0,
+        "series": series,
+        "pages": {p: {"views": pages.get(p, 0), "avgTime": round(page_time.get(p, 0) / page_n[p]) if page_n.get(p) else 0} for p in PAGES},
+        "reach": reach, "exits": exits, "secTime": sec_time, "pageLeaves": home_leaves,
+        "interests": interests, "svcViewers": svc_viewers,
+        "ctas": ctas, "contacts": contacts, "leads": leads,
+        "refs": refs, "devices": devs, "langs": langs, "consent": consent,
+    }
 
 
 # ---------- email ----------
@@ -229,6 +383,15 @@ class Handler(BaseHTTPRequestHandler):
             cfg = mail_config()
             return self.send_json({"host": cfg.get("host", ""), "port": cfg.get("port", 465), "user": cfg.get("user", ""),
                                    "to": cfg.get("to", ""), "hasPassword": bool(cfg.get("password")), "ready": mail_ready(cfg)})
+        if path == "/api/admin/stats":
+            if not self.is_admin():
+                return self.error(401, "login required")
+            q = dict(p.split("=", 1) for p in urlparse(self.path).query.split("&") if "=" in p)
+            try:
+                days = max(1, min(366, int(q.get("days", "30"))))
+            except ValueError:
+                days = 30
+            return self.send_json(build_stats(days))
         if path == "/api/admin/uploads":
             if not self.is_admin():
                 return self.error(401, "login required")
@@ -244,6 +407,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/contact":
                 return self.handle_contact()
+            if path == "/api/track":
+                return self.handle_track()
             if path == "/api/admin/login":
                 return self.handle_login()
             if path == "/api/admin/logout":
@@ -389,6 +554,39 @@ class Handler(BaseHTTPRequestHandler):
             msgs.insert(0, msg)
             write_json(MESSAGES_FILE, msgs)
         threading.Thread(target=email_contact, args=(msg,), daemon=True).start()
+        return self.send_json({"ok": True})
+
+    def handle_track(self):
+        """Visitor statistics from js/track.js. No IP address or personal data is stored:
+        only a random visitor id (kept in the visitor's browser) and what they looked at."""
+        ip = self.client_ip()
+        now = time.time()
+        with lock:
+            hits = [t for t in track_hits.get(ip, []) if now - t < 600]
+            if len(hits) >= 300:
+                return self.send_json({"ok": True})   # quietly drop floods
+            hits.append(now)
+            track_hits[ip] = hits
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > 32 * 1024:
+            return self.error(400, "bad request")
+        body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        lines = []
+        vid, sid = clean_id(body.get("vid")), clean_id(body.get("sid"))
+        for ev in (body.get("ev") or [])[:60]:
+            e = clean_event(ev)
+            if not e:
+                continue
+            if e["t"] != "consent" and not (vid and sid):
+                continue
+            e["ts"] = int(now)
+            if e["t"] != "consent":
+                e["vid"], e["sid"] = vid, sid
+            lines.append(json.dumps(e, ensure_ascii=False))
+        if lines:
+            with lock:
+                with open(EVENTS_FILE, "a", encoding="utf-8") as f:
+                    f.write("\n".join(lines) + "\n")
         return self.send_json({"ok": True})
 
     def handle_upload(self):

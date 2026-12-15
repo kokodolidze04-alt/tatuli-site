@@ -1,5 +1,6 @@
 data/content.json
 data/messages.json
+data/events.jsonl
 data/admin.json
 uploads/
 __pycache__/

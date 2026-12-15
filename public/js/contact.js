@@ -35,6 +35,7 @@ TM.boot("contact", function () {
       status.className = "form-status ok"; status.textContent = t(k.success);
       Sound.success();
       track("Lead", { content_name: "contact" });
+      if (window.TMstats) TMstats.event("lead");
     } catch (_) {
       status.className = "form-status err"; status.textContent = t(k.errorGeneric);
     } finally {
