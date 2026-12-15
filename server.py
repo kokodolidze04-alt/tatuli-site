@@ -31,10 +31,13 @@ from urllib.parse import unquote, urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.join(ROOT, "public")
-DATA = os.path.join(ROOT, "data")
-UPLOADS = os.path.join(ROOT, "uploads")
+# On a host (Render, Railway, VPS) set STORAGE_DIR to a persistent disk: edited content,
+# messages, the admin password hash and uploaded videos then survive restarts and redeploys.
+STORAGE = os.environ.get("STORAGE_DIR", "").strip()
+DATA = os.path.join(STORAGE, "data") if STORAGE else os.path.join(ROOT, "data")
+UPLOADS = os.path.join(STORAGE, "uploads") if STORAGE else os.path.join(ROOT, "uploads")
 CONTENT_FILE = os.path.join(DATA, "content.json")
-SEED_FILE = os.path.join(DATA, "content.seed.json")
+SEED_FILE = os.path.join(ROOT, "data", "content.seed.json")   # starting content, always from the repo
 MESSAGES_FILE = os.path.join(DATA, "messages.json")
 ADMIN_FILE = os.path.join(DATA, "admin.json")
 MAIL_FILE = os.path.join(DATA, "mail.json")      # private SMTP settings, never served
@@ -248,7 +251,7 @@ class Handler(BaseHTTPRequestHandler):
                 with lock:
                     sessions.pop(tok, None)
                 return self.send_json({"ok": True}, headers={
-                    "Set-Cookie": "tm_admin=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"})
+                    "Set-Cookie": f"tm_admin=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict{self.secure_flag()}"})
             if not self.is_admin():
                 return self.error(401, "login required")
             if path == "/api/admin/upload":
@@ -346,10 +349,22 @@ class Handler(BaseHTTPRequestHandler):
         with lock:
             sessions[tok] = time.time() + SESSION_TTL
         return self.send_json({"ok": True}, headers={
-            "Set-Cookie": f"tm_admin={tok}; Path=/; Max-Age={SESSION_TTL}; HttpOnly; SameSite=Strict"})
+            "Set-Cookie": f"tm_admin={tok}; Path=/; Max-Age={SESSION_TTL}; HttpOnly; SameSite=Strict{self.secure_flag()}"})
+
+    def secure_flag(self):
+        # behind the host's HTTPS proxy the admin cookie is sent over HTTPS only
+        return "; Secure" if self.headers.get("X-Forwarded-Proto", "") == "https" else ""
+
+    def client_ip(self):
+        # hosts put the visitor's address in X-Forwarded-For; only trusted when TRUST_PROXY=1
+        if os.environ.get("TRUST_PROXY") == "1":
+            fwd = self.headers.get("X-Forwarded-For", "")
+            if fwd:
+                return fwd.split(",")[0].strip()
+        return self.client_address[0]
 
     def handle_contact(self):
-        ip = self.client_address[0]
+        ip = self.client_ip()
         now = time.time()
         with lock:
             hits = [t for t in contact_hits.get(ip, []) if now - t < 600]

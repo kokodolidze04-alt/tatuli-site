@@ -1,0 +1,27 @@
+# Render Blueprint: one web service running server.py, with a persistent disk for
+# edited content, messages, the admin password hash and uploaded videos.
+# Render → New → Blueprint → pick this repository. It asks for ADMIN_PASSWORD (8+ characters).
+services:
+  - type: web
+    name: tatuli-site
+    runtime: python
+    plan: starter            # a persistent disk needs a paid instance; the free one forgets every edit on restart
+    buildCommand: "true"     # standard library only, nothing to install
+    startCommand: python3 server.py
+    healthCheckPath: /api/content
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: HOST
+        value: 0.0.0.0
+      - key: STORAGE_DIR
+        value: /var/data
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_PASSWORD
+        sync: false          # typed in the Render dashboard, never stored in the repo
+    disk:
+      name: tatuli-data
+      mountPath: /var/data
+      sizeGB: 5
