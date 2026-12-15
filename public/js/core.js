@@ -83,6 +83,7 @@
     src.connect(f); f.connect(g); g.connect(master);
     src.start(t0, Math.random() * 0.4); src.stop(t0 + dur + 0.02);
   }
+  const TYPE_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0];   // C5 D5 E5 G5 A5 (pentatonic: any order sounds pleasant)
   const Sound = {
     unlock,
     ready() { return !!ctx && ctx.state === "running"; },
@@ -91,14 +92,14 @@
     toggle(on) { on ? (tone(520, 520, 0.05, "sine", 0.8), tone(780, 780, 0.07, "sine", 0.8, 0.06)) : (tone(780, 780, 0.05, "sine", 0.8), tone(520, 520, 0.07, "sine", 0.8, 0.06)); },
     hover() { tone(1300, 1050, 0.04, "sine", 0.7); },
     // typewriter key: short bright click + soft body
-    // soft, muted key tap: low-pitched, quiet, with a gentle attack (no sharp high click)
+    // typing: soft musical "drops", short marimba-like notes from a pentatonic scale (no clicks, no noise)
     type() {
-      const f = 1100 + Math.random() * 500;
-      noise(0.035, f, f * 0.7, 1.4, 0.28, 0, 0.006);
-      tone(150 + Math.random() * 25, 110, 0.045, "sine", 0.55);
+      const f = TYPE_NOTES[Math.floor(Math.random() * TYPE_NOTES.length)];
+      tone(f, f * 0.985, 0.11, "sine", 0.5);
+      tone(f * 2, f * 2, 0.035, "sine", 0.08);
     },
-    // space bar / line end: slightly deeper
-    typeSpace() { noise(0.045, 800, 600, 1.4, 0.26, 0, 0.008); tone(120, 90, 0.06, "sine", 0.55); },
+    // space: a lower, rounder note
+    typeSpace() { const f = TYPE_NOTES[0] / 2; tone(f, f * 0.98, 0.13, "sine", 0.45); },
     whoosh() { noise(0.55, 350, 2600, 0.8, 0.5, 0, 0.18); },
     whooshOut() { noise(0.5, 2400, 300, 0.8, 0.42, 0, 0.12); },
     enter() { tone(392, 392, 0.12, "sine", 0.7); tone(523, 523, 0.12, "sine", 0.7, 0.09); tone(784, 784, 0.3, "sine", 0.6, 0.18); },
