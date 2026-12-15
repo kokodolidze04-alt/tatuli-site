@@ -91,13 +91,14 @@
     toggle(on) { on ? (tone(520, 520, 0.05, "sine", 0.8), tone(780, 780, 0.07, "sine", 0.8, 0.06)) : (tone(780, 780, 0.05, "sine", 0.8), tone(520, 520, 0.07, "sine", 0.8, 0.06)); },
     hover() { tone(1300, 1050, 0.04, "sine", 0.7); },
     // typewriter key: short bright click + soft body
+    // soft, muted key tap: low-pitched, quiet, with a gentle attack (no sharp high click)
     type() {
-      const f = 2600 + Math.random() * 1600;
-      noise(0.03, f, f * 0.8, 0.9, 0.9);
-      tone(190 + Math.random() * 40, 130, 0.04, "triangle", 0.9);
+      const f = 1100 + Math.random() * 500;
+      noise(0.035, f, f * 0.7, 1.4, 0.28, 0, 0.006);
+      tone(150 + Math.random() * 25, 110, 0.045, "sine", 0.55);
     },
     // space bar / line end: slightly deeper
-    typeSpace() { noise(0.045, 1500, 1100, 0.9, 0.8); tone(140, 95, 0.055, "triangle", 0.9); },
+    typeSpace() { noise(0.045, 800, 600, 1.4, 0.26, 0, 0.008); tone(120, 90, 0.06, "sine", 0.55); },
     whoosh() { noise(0.55, 350, 2600, 0.8, 0.5, 0, 0.18); },
     whooshOut() { noise(0.5, 2400, 300, 0.8, 0.42, 0, 0.12); },
     enter() { tone(392, 392, 0.12, "sine", 0.7); tone(523, 523, 0.12, "sine", 0.7, 0.09); tone(784, 784, 0.3, "sine", 0.6, 0.18); },
