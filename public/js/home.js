@@ -38,4 +38,5 @@ TM.boot("home", function () {
     : `<span class="mono">${esc(t(c.site.name)).charAt(0)}</span>`;
 
   wirePhones(document);
+  if (window.TMintro) TMintro();   // welcome popup, once per visit
 });

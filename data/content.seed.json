@@ -269,6 +269,22 @@
       "en": "[Replace in the admin panel] Tatuli's short story: how long she has been doing this, which kinds of brands she works with and why she loves it."
     },
     "aboutPhoto": "",
+    "introKicker": {
+      "ka": "კეთილი იყოს შენი მობრძანება",
+      "en": "Welcome"
+    },
+    "introText": {
+      "ka": "ვქმნი ვიდეოებს და რეკლამას, რომელსაც ბოლომდე უყურებენ და რომელიც ყიდის.",
+      "en": "I make videos and ads people watch to the end, and that sell."
+    },
+    "introPrimary": {
+      "ka": "დავიწყოთ პროექტი",
+      "en": "Start a project"
+    },
+    "introSecondary": {
+      "ka": "საიტის დათვალიერება",
+      "en": "Explore the site"
+    },
     "ctaTitle": {
       "ka": "გაქვს ბრენდი, რომელსაც ხმა სჭირდება?",
       "en": "Have a brand that needs a voice?"
@@ -557,6 +573,7 @@
     "metaPixelId": "",
     "accent": "#5B4FC4",
     "accent2": "#E8A3B6",
-    "effects": true
+    "effects": true,
+    "introPopup": true
   }
 }

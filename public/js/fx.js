@@ -96,7 +96,8 @@
     p1.getAnimations().forEach(a => a.cancel()); p2.getAnimations().forEach(a => a.cancel());
   }
 
-  window.TMfx = { cover, reveal };
+  // the welcome popup holds headline typing until it closes
+  window.TMfx = { cover, reveal, hold(v) { setTextReady(!v); } };
 
   // ================= scroll progress + mouse glow =================
   const bar = document.createElement("div");
@@ -263,7 +264,7 @@
     if (!run.started) {
       run.started = true;
       // safety: never leave text hidden if something went wrong
-      setTimeout(() => { if (!curtain.isConnected) setTextReady(true); }, 5000);
+      setTimeout(() => { if (!curtain.isConnected && !document.querySelector(".welcome")) setTextReady(true); }, 5000);
     }
     queueCheck();
   }

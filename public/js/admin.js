@@ -11,7 +11,8 @@
     workTitle: "ნამუშევრების სექციის სათაური", workText: "ნამუშევრების სექციის ტექსტი", servicesTitle: "სერვისების სათაური",
     tracks: "სერვისების მიმართულებები", lead: "მოკლე აღწერა", items: "სერვისები", title: "სათაური", text: "ტექსტი",
     processTitle: "პროცესის სათაური", process: "პროცესის ნაბიჯები", aboutTitle: "„ჩემ შესახებ“ სათაური", aboutText: "„ჩემ შესახებ“ ტექსტი",
-    aboutPhoto: "ფოტო", ctaTitle: "ბოლო ბლოკის სათაური", ctaButton: "ბოლო ბლოკის ღილაკი",
+    aboutPhoto: "ფოტო (ჩანს „ჩემ შესახებ“-ში და მისასალმებელ ფოფაფში)", introKicker: "ფოფაფი: ზედა წარწერა", introText: "ფოფაფი: მოკლე ტექსტი",
+    introPrimary: "ფოფაფი: მთავარი ღილაკი", introSecondary: "ფოფაფი: დახურვის ღილაკი", ctaTitle: "ბოლო ბლოკის სათაური", ctaButton: "ბოლო ბლოკის ღილაკი",
     intro: "შესავალი ტექსტი", categories: "კატეგორიები (ფილტრები)", id: "ID (ტექნიკური)",
     client: "კლიენტი / ბრენდი", category: "კატეგორია", platform: "სოციალური ქსელი (მოქაფის ტიპი)", handle: "ანგარიშის სახელი (@)",
     caption: "პოსტის ტექსტი ეკრანზე", result: "შედეგი (მაგ. 120K ნახვა) — ცარიელი არ გამოჩნდება", video: "ვიდეო (9:16)", poster: "გარეკანის ფოტო",
@@ -214,7 +215,10 @@
     if (s.effects === undefined) s.effects = true;
     renderValue(motion, s, "effects");
     motion.querySelector(".check").lastChild.textContent = "ეფექტები ჩართულია (3D ტელეფონები, კურსორი, მორბენალი ზოლი, გამოჩენის ანიმაციები)";
-    motion.append(el("p", { class: "hint" }, "ვინც ტელეფონში „Reduce motion“ აქვს ჩართული, ეფექტებს ავტომატურად ვერ დაინახავს."));
+    motion.append(el("p", { class: "hint" }, "ვისაც ტელეფონში „Reduce motion“ აქვს ჩართული, დაინახავს წარწერების აკრეფას და მორბენალ ზოლს, დიდი მოძრაობების გარეშე."));
+    if (s.introPopup === undefined) s.introPopup = true;
+    renderValue(motion, s, "introPopup");
+    motion.querySelectorAll(".check")[1].lastChild.textContent = "მისასალმებელი ფოფაფი მთავარ გვერდზე (ფოტო და „გამარჯობა, მე თათული ვარ“, ერთხელ ყოველ ვიზიტზე)";
 
     const look = el("div", { class: "card" }, el("h2", {}, "ფერები და ენა"));
     [["accent", "ძირითადი ფერი (რეკლამის მიმართულება, ღილაკები)"], ["accent2", "მეორე ფერი (ბრენდის მიმართულება)"]].forEach(([k, txt]) => {
