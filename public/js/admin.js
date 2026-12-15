@@ -550,6 +550,7 @@
   // ---------- layout ----------
   function drawTabs() {
     const unread = messages.filter(m => !m.read).length;
+    document.title = (unread ? `(${unread}) ` : "") + "მართვის პანელი";
     const nav = $("#tabs"); nav.innerHTML = "";
     TABS.forEach(tb => nav.append(el("button", { type: "button", "aria-current": tb.id === tab ? "true" : "false", onclick: () => { tab = tb.id; render(); } },
       tb.title, tb.id === "messages" && unread ? el("span", { class: "badge" }, String(unread)) : null)));
@@ -592,7 +593,27 @@
     TM.state.content = draft; TM.state.lang = "ka";
     $("#login").hidden = true; $("#app").hidden = false;
     try { messages = await api("GET", "/api/admin/messages"); } catch (_) {}
+    messages.forEach(m => seenMsg.add(m.id));
     render();
+    setInterval(checkMessages, 30000);
+  }
+
+  // new messages: checked every 30 s; red count in the menu and the tab title, a sound and a note
+  const seenMsg = new Set();
+  async function checkMessages() {
+    try {
+      const r = await fetch("/api/admin/messages", { cache: "no-store" });
+      if (!r.ok) return;
+      const list = await r.json();
+      const fresh = list.filter(m => !seenMsg.has(m.id));
+      list.forEach(m => seenMsg.add(m.id));
+      messages = list;
+      drawTabs();
+      if (!fresh.length) return;
+      TM.Sound.success();
+      toast(fresh.length === 1 ? `ახალი შეტყობინება: ${fresh[0].name || ""}` : `${fresh.length} ახალი შეტყობინება მოვიდა`);
+      if (tab === "messages") render();
+    } catch (_) {}
   }
 
   $("#login-form").onsubmit = async e => {
