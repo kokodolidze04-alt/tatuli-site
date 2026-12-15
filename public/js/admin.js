@@ -23,7 +23,8 @@
     success: "წარმატების ტექსტი", errorRequired: "შეცდომა: ცარიელი ველები", errorGeneric: "შეცდომა: ვერ გაიგზავნა", directTitle: "პირდაპირი კონტაქტის სათაური",
     navHome: "მენიუ: მთავარი", navPortfolio: "მენიუ: პორტფოლიო", navContact: "მენიუ: კონტაქტი", soundOn: "ხმა ჩართულია (მინიშნება)",
     soundOff: "ხმა გამორთულია (მინიშნება)", seeAllWork: "ღილაკი: ყველა ნამუშევარი", filterAll: "ფილტრი: ყველა", noVideo: "ვიდეოს არქონისას",
-    cv: "რეზიუმე (CV)", download: "ჩამოტვირთვის ღილაკი", file: "CV ფაილი (PDF)", stats: "ციფრები", value: "ციფრი",
+    cv: "რეზიუმე (CV)", photo: "ფოტო (ცარიელი = „ჩემ შესახებ“-ის ფოტო)", marquee: "მორბენალი სტრიქონი (მთავარ და პორტფოლიოს გვერდზე)",
+    contact: "ჩანდეს კონტაქტის გვერდზე", download: "ჩამოტვირთვის ღილაკი", file: "CV ფაილი (PDF)", stats: "ციფრები", value: "ციფრი",
     experienceTitle: "გამოცდილების სათაური", experience: "გამოცდილება (ბულეტების გარეშე ჩანს მოკლე სიაში)", org: "ორგანიზაცია", period: "პერიოდი", points: "შედეგები / ბულეტები",
     clientsTitle: "კლიენტების სათაური", clients: "კლიენტები (მძიმით გამოყოფილი)", educationTitle: "განათლების სათაური", education: "განათლება", degree: "ხარისხი / კურსი",
     skillsTitle: "უნარების სათაური", skills: "უნარები", softwareTitle: "პროგრამების სათაური", software: "პროგრამები (მძიმით გამოყოფილი)",
@@ -36,6 +37,7 @@
     { id: "home", title: "მთავარი გვერდი", path: "home" },
     { id: "projects", title: "პროექტები და ვიდეოები", path: "projects" },
     { id: "portfolio", title: "პორტფოლიოს გვერდი", path: "portfolio" },
+    { id: "cv", title: "რეზიუმე (CV)", path: "cv", in: () => draft.portfolio },
     { id: "contact", title: "საკონტაქტო გვერდი", path: "contact" },
     { id: "ui", title: "ღილაკები და წარწერები", path: "ui" },
     { id: "settings", title: "მეილი, ხმა, ფერები, Meta" },
@@ -44,7 +46,8 @@
   const bi = () => ({ ka: "", en: "" });
   const TEMPLATES = {
     projects: () => ({ id: "p" + Date.now().toString(36), client: bi(), title: bi(), category: "content", platform: "reels", handle: "@", caption: bi(), result: bi(), video: "", poster: "", featured: false }),
-    socials: () => ({ icon: "instagram", label: "", url: "" }),
+    socials: () => ({ icon: "instagram", label: "", url: "", contact: true }),
+    marquee: bi, skills: bi, points: bi,
     tracks: () => ({ id: "brand", title: bi(), lead: bi(), items: [{ title: bi(), text: bi() }] }),
     items: () => ({ title: bi(), text: bi() }),
     process: () => ({ title: bi(), text: bi() }),
@@ -189,7 +192,7 @@
     if (Array.isArray(v)) return parent.append(arrayEditor(obj, key, { preview: key === "projects" }));
     if (v && typeof v === "object") {
       const g = el("div", { class: "group" }, el("div", { class: "glab" }, label(key)));
-      Object.keys(v).forEach(k => renderValue(g, v, k));
+      Object.keys(v).filter(k => !(key === "portfolio" && k === "cv")).forEach(k => renderValue(g, v, k));   // the CV has its own tab
       return parent.append(g);
     }
     if (typeof v === "boolean") {
@@ -481,7 +484,13 @@
     if (tab === "messages") return messagesTab(panel);
     const card = el("div", { class: "card" });
     if (tab === "projects") card.append(el("p", { class: "hint" }, "ატვირთე ვერტიკალური ვიდეო (9:16, MP4). მარჯვნივ ხედავ, როგორ გამოჩნდება ტელეფონის მოქაფში. „მთავარ გვერდზე გამოჩნდეს“ — პირველი სამი მონიშნული ჩანს ჰერო ბლოკში."));
-    renderValue(card, draft, tb.path);
+    if (tab === "cv") {
+      if (!draft.portfolio.cv) draft.portfolio.cv = { title: bi(), intro: bi(), download: bi(), file: "", photo: "" };
+      card.append(el("p", { class: "hint" }, "ეს ბლოკი ჩანს პორტფოლიოს გვერდის თავში. ახალი CV-სთვის ატვირთე PDF „CV ფაილში“ და შეინახე. სათაური ცარიელი = რეზიუმე დაიმალება."));
+    }
+    if (tab === "home") card.append(el("p", { class: "hint" }, "„მორბენალი სტრიქონი“ — სიტყვები, რომლებიც მოძრავ ზოლში ჩანს მთავარ და პორტფოლიოს გვერდებზე."));
+    if (tab === "site") card.append(el("p", { class: "hint" }, "სოციალურ ქსელებთან „ჩანდეს კონტაქტის გვერდზე“ მოხსენი, თუ არ გინდა, რომ ის კონტაქტის გვერდზე გამოჩნდეს."));
+    renderValue(card, tb.in ? tb.in() : draft, tb.path);
     panel.append(card);
   }
 

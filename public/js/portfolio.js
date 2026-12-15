@@ -21,13 +21,9 @@ TM.boot("portfolio", function render() {
         ${t(p.result) ? `<span class="result">${esc(t(p.result))}</span>` : ""}
       </div>
     </div>`).join("");
-  renderCV(c.portfolio.cv, c.home.aboutPhoto);
+  renderCV(c.portfolio.cv, (c.portfolio.cv && c.portfolio.cv.photo) || c.home.aboutPhoto);
   // the same running strip as on the home page, between the résumé and the videos
-  const words = [];
-  (c.home.tracks || []).forEach(tr => (tr.items || []).forEach(i => words.push(t(i.title))));
-  ["Instagram Reels", "TikTok", "Meta Ads", "Facebook"].forEach(w => words.push(w));
-  const strip = words.map(w => `<span>${esc(w)}</span><span><i>✦</i></span>`).join("");
-  document.getElementById("marquee").innerHTML = strip + strip;
+  document.getElementById("marquee").innerHTML = TM.marqueeHTML(c);
   const cta = document.querySelector(".page-cta");
   if (cta) cta.hidden = !t(c.portfolio.ctaTitle);   // older content files have no closing CTA text
   wirePhones(document);

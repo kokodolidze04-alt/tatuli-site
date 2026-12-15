@@ -30,11 +30,7 @@ TM.boot("home", function () {
       <span class="ht-items">${(tr.items || []).map(i => `<i>${esc(t(i.title))}</i>`).join("")}</span>
     </a>`).join("");
 
-  const words = [];
-  (c.home.tracks || []).forEach(tr => (tr.items || []).forEach(i => words.push(t(i.title))));
-  ["Instagram Reels", "TikTok", "Meta Ads", "Facebook"].forEach(w => words.push(w));
-  const strip = words.map(w => `<span>${esc(w)}</span><span><i>✦</i></span>`).join("");
-  document.getElementById("marquee").innerHTML = strip + strip;
+  document.getElementById("marquee").innerHTML = TM.marqueeHTML(c);
 
   document.getElementById("tracks").innerHTML = (c.home.tracks || []).map(tr => `
     <article class="track track-${esc(tr.id)}">

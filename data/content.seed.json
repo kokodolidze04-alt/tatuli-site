@@ -19,27 +19,32 @@
       {
         "icon": "facebook",
         "label": "Facebook",
-        "url": "https://facebook.com/"
+        "url": "https://facebook.com/",
+        "contact": true
       },
       {
         "icon": "instagram",
         "label": "Instagram",
-        "url": "https://instagram.com/"
+        "url": "https://instagram.com/",
+        "contact": true
       },
       {
         "icon": "tiktok",
         "label": "TikTok",
-        "url": "https://tiktok.com/"
+        "url": "https://tiktok.com/",
+        "contact": false
       },
       {
         "icon": "behance",
         "label": "Behance",
-        "url": "https://behance.net/"
+        "url": "https://behance.net/",
+        "contact": true
       },
       {
         "icon": "linkedin",
         "label": "LinkedIn",
-        "url": "https://www.linkedin.com/in/tatuli-martiashvili-9b71832b2/"
+        "url": "https://www.linkedin.com/in/tatuli-martiashvili-9b71832b2/",
+        "contact": true
       }
     ],
     "seoTitle": {
@@ -114,6 +119,48 @@
       "ka": "ნამუშევრების ნახვა",
       "en": "See the work"
     },
+    "marquee": [
+      {
+        "ka": "ბრენდის მარკეტინგული განვითარება",
+        "en": "Brand marketing development"
+      },
+      {
+        "ka": "გაყიდვების ზრდა",
+        "en": "Sales growth"
+      },
+      {
+        "ka": "ვიდეო კონტენტის შექმნა",
+        "en": "Video content production"
+      },
+      {
+        "ka": "კამპანიის დაგეგმვა",
+        "en": "Campaign planning"
+      },
+      {
+        "ka": "კონტროლი და ოპტიმიზაცია",
+        "en": "Control and optimisation"
+      },
+      {
+        "ka": "Pixel და გასაგები ანგარიში",
+        "en": "Pixel setup and clear reporting"
+      },
+      {
+        "ka": "Instagram Reels",
+        "en": "Instagram Reels"
+      },
+      {
+        "ka": "TikTok",
+        "en": "TikTok"
+      },
+      {
+        "ka": "Meta Ads",
+        "en": "Meta Ads"
+      },
+      {
+        "ka": "Facebook",
+        "en": "Facebook"
+      }
+    ],
     "workTitle": {
       "ka": "ასე გამოიყურება სოციალურ ქსელში",
       "en": "How it looks in the feed"
@@ -348,6 +395,7 @@
         "en": "Download CV (PDF)"
       },
       "file": "media/tatuli-martiashvili-cv.pdf",
+      "photo": "media/tatuli.jpg",
       "stats": [
         {
           "value": "1.6M+",
