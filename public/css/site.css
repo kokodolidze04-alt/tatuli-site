@@ -121,6 +121,20 @@ h1.two-lines { text-wrap: balance; }
   @keyframes rise { from { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)); } }
 }
 
+/* desktop: the hero fits the first screen with the marquee strip still in view below it.
+   The phone stage shrinks with the window height instead of pushing the strip off screen. */
+@media (min-width: 961px) {
+  .hero { min-height: 0; padding-block: 20px 16px; }
+  .hero-head { margin-bottom: clamp(8px, 1.2vw, 16px); }
+  .hero .actions { margin-top: 22px; }
+  .hero-tracks { margin-top: 24px; }
+  .stage { height: clamp(300px, calc(100svh - 460px), 576px); width: auto; max-width: 100%; }
+  .hero + .marquee { margin-top: 0; }
+}
+/* short laptop screens (1366×768 and the like): the two service cards repeat the services section,
+   so they make way for the marquee */
+@media (min-width: 961px) and (max-height: 800px) { .hero-tracks { display: none; } }
+
 /* ---------- phone mockup ---------- */
 .phone { margin: 0; aspect-ratio: 9 / 19.2; }
 .ph-frame { height: 100%; padding: 7px; background: #0E0A1C; border-radius: 15% / 7%; box-shadow: 0 30px 60px -20px rgba(26, 18, 51, .55), inset 0 0 0 1.5px #3a3352; }
