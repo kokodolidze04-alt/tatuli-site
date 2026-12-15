@@ -1,11 +1,16 @@
-# Render Blueprint: one web service running server.py, with a persistent disk for
-# edited content, messages, the admin password hash and uploaded videos.
+# Render Blueprint: one free web service running server.py.
 # Render → New → Blueprint → pick this repository. It asks for ADMIN_PASSWORD (8+ characters).
+#
+# Free plan: no persistent disk. The service sleeps after ~15 minutes without visitors, and every
+# restart or redeploy starts again from data/content.seed.json: admin edits, uploaded videos and
+# contact messages are lost. Content meant to stay goes into data/content.seed.json in the repo.
+# For a persistent disk later: set plan to starter, add STORAGE_DIR=/var/data and a disk:
+#   disk: { name: tatuli-data, mountPath: /var/data, sizeGB: 5 }
 services:
   - type: web
     name: tatuli-site
     runtime: python
-    plan: starter            # a persistent disk needs a paid instance; the free one forgets every edit on restart
+    plan: free
     buildCommand: "true"     # standard library only, nothing to install
     startCommand: python3 server.py
     healthCheckPath: /api/content
@@ -15,13 +20,7 @@ services:
         value: 3.11.9
       - key: HOST
         value: 0.0.0.0
-      - key: STORAGE_DIR
-        value: /var/data
       - key: TRUST_PROXY
         value: "1"
       - key: ADMIN_PASSWORD
         sync: false          # typed in the Render dashboard, never stored in the repo
-    disk:
-      name: tatuli-data
-      mountPath: /var/data
-      sizeGB: 5
