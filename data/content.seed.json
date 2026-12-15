@@ -574,6 +574,6 @@
     "accent": "#5B4FC4",
     "accent2": "#E8A3B6",
     "effects": true,
-    "introPopup": true
+    "introPopup": false
   }
 }

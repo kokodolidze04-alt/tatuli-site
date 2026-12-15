@@ -240,7 +240,7 @@
           <p>${esc(t(c.site.role))}<br>${esc(t(c.site.location))}</p>
         </div>
         <div class="foot-links">
-          ${c.site.email ? `<a href="mailto:${esc(c.site.email)}">${esc(c.site.email)}</a>` : ""}
+          ${realEmail(c.site.email) ? `<a href="mailto:${esc(realEmail(c.site.email))}">${esc(realEmail(c.site.email))}</a>` : ""}
           ${(() => { const pi = phoneInfo(c.site); return (pi.phone ? `<a href="${esc(pi.phone.href)}">${esc(pi.phone.label)}</a>` : "")
               + (pi.whatsapp ? `<a href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp</a>` : ""); })()}
           ${(c.site.socials || []).filter(realSocial).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("")}
@@ -273,6 +273,10 @@
 
   // ---------- contact details: hide unfilled placeholders (e.g. "+995 5XX…", "https://instagram.com/") ----------
   const realSocial = x => x && /^https?:\/\/[^/]+\/.+/.test(String(x.url || "").trim());
+  // "hello@example.com" and the like are template values, never shown to visitors
+  const realEmail = e => { e = String(e || "").trim(); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && !/@example\.|@test\.|@domain\./i.test(e) ? e : ""; };
+  // texts still in brackets ("[Client 1]", "[Replace in the admin panel] …") are unfilled template text
+  const filled = v => { const s = t(v).trim(); return /^\[[^\]]*\]/.test(s) ? "" : s; };
   function phoneInfo(site) {
     const raw = String((site && site.phone) || "").trim();
     const wa = String((site && site.whatsapp) || "").replace(/\D/g, "");
@@ -403,7 +407,8 @@
     currentPage = page;
     pageRenderer = render;
     if (state.content) { setLang(state.lang); return; }   // page switched without reload
-    state.muted = localStorage.getItem("tm_muted") === "1";
+    // sound starts off: visitors turn it on themselves with the speaker button
+    state.muted = localStorage.getItem("tm_muted") !== "0";
     try { state.content = await loadContent(); }
     catch (err) {
       document.body.innerHTML = '<p style="max-width:560px;margin:15vh auto;padding:24px;font:16px/1.6 system-ui">' +
@@ -462,5 +467,5 @@
   addEventListener("resize", queueFit);
   if (document.fonts) document.fonts.ready.then(queueFit);
 
-  window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, phoneInfo, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
+  window.TM = { boot, t, get, esc, state, Sound, track, phoneHTML, wirePhones, socialIcons, phoneInfo, realEmail, filled, navigate, setMuted(m) { state.muted = m; localStorage.setItem("tm_muted", m ? "1" : "0"); renderChrome(currentPage); document.dispatchEvent(new CustomEvent("tm:render")); } };
 })();

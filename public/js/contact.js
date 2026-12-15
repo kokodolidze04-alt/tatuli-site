@@ -5,10 +5,16 @@ TM.boot("contact", function () {
   const rows = [], pi = phoneInfo(s);
   if (pi.whatsapp) rows.push(`<a class="row" href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp<span>${esc(s.whatsapp)}</span></a>`);
   if (pi.phone) rows.push(`<a class="row" href="${esc(pi.phone.href)}">${esc(t(k.labelPhone) || "Phone")}<span>${esc(pi.phone.label)}</span></a>`);
-  if (s.email) rows.push(`<a class="row" href="mailto:${esc(s.email)}">${esc(t(k.labelEmail))}<span>${esc(s.email)}</span></a>`);
-  document.getElementById("direct").innerHTML = `
+  const email = TM.realEmail(s.email);
+  if (email) rows.push(`<a class="row" href="mailto:${esc(email)}">${esc(t(k.labelEmail))}<span>${esc(email)}</span></a>`);
+  const icons = socialIcons(s.socials);
+  const direct = document.getElementById("direct");
+  // nothing real filled in yet: no empty card, the form takes the full width
+  direct.hidden = !rows.length && !icons;
+  direct.closest(".contact-grid").classList.toggle("solo", direct.hidden);
+  direct.innerHTML = direct.hidden ? "" : `
     <h3>${esc(t(k.directTitle))}</h3>
-    ${socialIcons(s.socials) ? `<div class="socials">${socialIcons(s.socials)}</div>` : ""}
+    ${icons ? `<div class="socials">${icons}</div>` : ""}
     ${rows.join("")}`;
 
   const form = document.getElementById("form");

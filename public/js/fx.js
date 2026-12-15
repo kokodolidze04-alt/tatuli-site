@@ -34,22 +34,6 @@
   const io = textIO;
   function setTextReady(v) { textReady = v; if (v) queueCheck(); }
 
-  // ---------- typewriter with sound (one heading at a time, like a real typist) ----------
-  function typeText(el, text, per) {
-    return new Promise(res => {
-      el.textContent = "";
-      const chars = [...text];
-      let i = 0;
-      (function step() {
-        if (i >= chars.length) return res();
-        el.textContent += chars[i];
-        chars[i] === " " ? sound("typeSpace") : sound("type");
-        i++;
-        setTimeout(step, per + Math.random() * per * 0.5);
-      })();
-    });
-  }
-
   // ================= curtain: intro + page transition =================
   const curtain = document.createElement("div");
   curtain.className = "fx-curtain";
@@ -72,13 +56,13 @@
     document.body.appendChild(curtain);
     const main = document.querySelector("main");
     if (main) main.animate([{ transform: "none", opacity: 1, filter: "blur(0)" },
-      { transform: "scale(.94) translateY(-30px)", opacity: .2, filter: "blur(8px)" }], { duration: 650, easing: ease, fill: "forwards" });
+      { transform: "scale(.97) translateY(-16px)", opacity: .2 }], { duration: 450, easing: ease, fill: "forwards" });
     sound("whoosh");
     const from = { transform: "translateY(100%)", borderRadius: CURVE_IN }, to = { transform: "translateY(0)", borderRadius: "0" };
-    p1.animate([from, to], { duration: 700, easing: ease, fill: "forwards" });
-    await p2.animate([from, to], { duration: 700, delay: 110, easing: ease, fill: "forwards" }).finished;
-    await typeText(titleEl, label || "", 34);
-    await wait(120);
+    p1.animate([from, to], { duration: 480, easing: ease, fill: "forwards" });
+    await p2.animate([from, to], { duration: 480, delay: 80, easing: ease, fill: "forwards" }).finished;
+    titleEl.textContent = label || "";   // page name shown at once: no typing between pages
+    await wait(60);
   }
 
   async function reveal(fromIntro) {
@@ -86,11 +70,11 @@
     sound("whooshOut");
     curtain.classList.remove("covered");
     const from = { transform: "translateY(0)", borderRadius: "0" }, to = { transform: "translateY(-100%)", borderRadius: CURVE_OUT };
-    p2.animate([from, to], { duration: 800, easing: ease, fill: "forwards" });
-    const last = p1.animate([from, to], { duration: 800, delay: 120, easing: ease, fill: "forwards" });
-    if (main) main.animate([{ transform: "translateY(24px)", opacity: 0, filter: "blur(6px)" },
-      { transform: "none", opacity: 1, filter: "blur(0)" }], { duration: 900, delay: fromIntro ? 250 : 200, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
-    setTimeout(() => setTextReady(true), 450);
+    p2.animate([from, to], { duration: 520, easing: ease, fill: "forwards" });
+    const last = p1.animate([from, to], { duration: 520, delay: 80, easing: ease, fill: "forwards" });
+    if (main) main.animate([{ transform: "translateY(16px)", opacity: 0 },
+      { transform: "none", opacity: 1 }], { duration: 500, delay: fromIntro ? 150 : 120, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    setTimeout(() => setTextReady(true), 250);
     await last.finished;
     curtain.remove();
     p1.getAnimations().forEach(a => a.cancel()); p2.getAnimations().forEach(a => a.cancel());
@@ -155,7 +139,7 @@
     if (!el.isConnected) return nextTyping();
     const chars = el.querySelectorAll(".ch"), caret = el.querySelector(".caret");
     const hurry = typingQueue.length > 1;
-    const per = hurry ? 14 : Math.max(26, Math.min(55, 1500 / Math.max(chars.length, 1)));
+    const per = hurry ? 12 : Math.max(14, Math.min(30, 700 / Math.max(chars.length, 1)));   // whole headline in about 0.7 s
     let i = 0;
     el.classList.add("typing");
     (function step() {
@@ -192,12 +176,12 @@
   }
 
   // ================= blocks fade up on scroll =================
-  const BLOCKS = [".track", ".steps li", ".about-photo", ".cta-band", ".grid-work .work-item", ".filters", ".form .field", ".direct", ".site-footer"];
+  const BLOCKS = [".track", ".steps li", ".about-photo", ".cta-band", ".grid-work .work-item", ".work-row .work-item", ".filters", ".form .field", ".direct", ".site-footer"];
   function reveals() {
     document.querySelectorAll(BLOCKS.join(",")).forEach(el => {
       if (el.classList.contains("rv")) return;
       const sibs = [...el.parentElement.children].filter(x => x.matches(BLOCKS.join(",")));
-      el.style.setProperty("--d", Math.min(sibs.indexOf(el), 8) * 90 + "ms");
+      el.style.setProperty("--d", Math.min(sibs.indexOf(el), 6) * 60 + "ms");
       el.classList.add("rv");
       io.observe(el);
     });

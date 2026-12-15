@@ -16,7 +16,7 @@ TM.boot("portfolio", function render() {
     <div class="work-item">
       ${phoneHTML(p)}
       <div class="work-meta">
-        <div class="client">${esc(t(p.client))}</div>
+        ${TM.filled(p.client) ? `<div class="client">${esc(TM.filled(p.client))}</div>` : ""}
         <div class="title">${esc(t(p.title))} · ${esc(catLabel(p.category))}</div>
         ${t(p.result) ? `<span class="result">${esc(t(p.result))}</span>` : ""}
       </div>
