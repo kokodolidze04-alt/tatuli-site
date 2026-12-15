@@ -21,7 +21,13 @@ TM.boot("portfolio", function render() {
         ${t(p.result) ? `<span class="result">${esc(t(p.result))}</span>` : ""}
       </div>
     </div>`).join("");
-  renderCV(c.portfolio.cv);
+  renderCV(c.portfolio.cv, c.home.aboutPhoto);
+  // the same running strip as on the home page, between the résumé and the videos
+  const words = [];
+  (c.home.tracks || []).forEach(tr => (tr.items || []).forEach(i => words.push(t(i.title))));
+  ["Instagram Reels", "TikTok", "Meta Ads", "Facebook"].forEach(w => words.push(w));
+  const strip = words.map(w => `<span>${esc(w)}</span><span><i>✦</i></span>`).join("");
+  document.getElementById("marquee").innerHTML = strip + strip;
   const cta = document.querySelector(".page-cta");
   if (cta) cta.hidden = !t(c.portfolio.ctaTitle);   // older content files have no closing CTA text
   wirePhones(document);
@@ -29,23 +35,26 @@ TM.boot("portfolio", function render() {
 });
 
 // CV (résumé) section, edited in the admin under "Portfolio page → cv"
-function renderCV(cv) {
+function renderCV(cv, photo) {
   const { t, esc } = TM;
-  const box = document.getElementById("cv"), top = document.getElementById("cv-dl-top");
+  const box = document.getElementById("cv");
   if (!box) return;
-  if (!cv || !t(cv.title)) { box.hidden = true; if (top) top.hidden = true; return; }
+  if (!cv || !t(cv.title)) { box.hidden = true; return; }
   const DL = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>`;
   const file = cv.file || "", dlName = "Tatuli-Martiashvili-CV.pdf";
   const dlBtn = cls => file ? `<a class="btn ${cls} cv-dl" href="${esc(file)}" download="${dlName}" data-cv-download>${DL}<span>${esc(t(cv.download))}</span></a>` : "";
-  if (top) { top.hidden = !file; if (file) top.outerHTML = dlBtn("ghost").replace("<a ", '<a id="cv-dl-top" '); }
   const list = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
   const stats = (cv.stats || []).filter(x => x.value);
   const exp = cv.experience || [], main = exp.filter(x => (x.points || []).some(p => t(p))), rest = exp.filter(x => !main.includes(x));
   box.hidden = false;
   box.innerHTML = `
-    <div class="sec-head">
-      <div><h2>${esc(t(cv.title))}</h2>${t(cv.intro) ? `<p class="lead">${esc(t(cv.intro))}</p>` : ""}</div>
-      ${dlBtn("")}
+    <div class="cv-top${photo ? "" : " no-photo"}">
+      ${photo ? `<div class="cv-photo"><img src="${esc(photo)}" alt="${esc(t(TM.state.content.site.name) || "")}" loading="lazy"></div>` : ""}
+      <div class="cv-intro">
+        <h2>${esc(t(cv.title))}</h2>
+        ${t(cv.intro) ? `<p class="lead">${esc(t(cv.intro))}</p>` : ""}
+        <div class="cv-actions">${dlBtn("")}<a class="btn ghost" href="#videos">${esc(TM.state.lang === "ka" ? "ნამუშევრების ნახვა ↓" : "See the work ↓")}</a></div>
+      </div>
     </div>
     ${stats.length ? `<div class="cv-stats">${stats.map(x => `<div class="cv-stat"><b>${esc(x.value)}</b><span>${esc(t(x.label))}</span></div>`).join("")}</div>` : ""}
     <div class="cv-grid">

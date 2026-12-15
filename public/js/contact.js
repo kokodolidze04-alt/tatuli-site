@@ -6,7 +6,7 @@ TM.boot("contact", function () {
   if (pi.whatsapp) rows.push(`<a class="row" href="${esc(pi.whatsapp.href)}" target="_blank" rel="noopener">WhatsApp<span>${esc(s.whatsapp)}</span></a>`);
   if (phone) rows.push(`<a class="row" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}">${esc(t(k.labelPhone) || (state.lang === "ka" ? "ტელეფონი" : "Phone"))}<span>${esc(phone)}</span></a>`);
   if (email) rows.push(`<a class="row" href="mailto:${esc(email)}">${esc(t(k.labelEmail))}<span>${esc(email)}</span></a>`);
-  const icons = socialIcons(s.socials, true);
+  const icons = socialIcons((s.socials || []).filter(x => x.icon !== "tiktok"), true);   // no TikTok on the contact page
   const direct = document.getElementById("direct");
   direct.hidden = !rows.length && !icons;
   direct.closest(".contact-grid").classList.toggle("solo", direct.hidden);

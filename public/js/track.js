@@ -30,7 +30,7 @@
   // ---------- one page view: sections seen and time spent ----------
   const SECTIONS = {
     home: [[".hero", "hero"], ["#work", "work"], ["#services", "services"], ["#process", "process"], ["#about", "about"], [".cta-band", "cta"]],
-    portfolio: [[".page-head", "head"], ["#grid", "grid"], ["#cv", "cv"], [".page-cta", "cta"]],
+    portfolio: [[".page-head", "head"], ["#cv", "cv"], ["#grid", "grid"], [".page-cta", "cta"]],
     contact: [[".page-head", "head"], ["#form", "form"]],
   };
   const pageOf = path => /portfolio/.test(path) ? "portfolio" : /contact/.test(path) ? "contact" : "home";

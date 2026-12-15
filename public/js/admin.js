@@ -297,7 +297,7 @@
   const SEC_LABEL = { hero: "მთავარი ბლოკი (პირველი ეკრანი)", work: "ნამუშევრები", services: "სერვისები", process: "როგორ ვმუშაობთ",
     about: "ჩემ შესახებ", cta: "ბოლო ბლოკი („მომწერე“)", head: "გვერდის სათაური", grid: "ვიდეოები", cv: "რეზიუმე (CV)", form: "საკონტაქტო ფორმა" };
   const PAGE_LABEL = { home: "მთავარი", portfolio: "პორტფოლიო", contact: "კონტაქტი" };
-  const PAGE_SECS = { home: ["hero", "work", "services", "process", "about", "cta"], portfolio: ["head", "grid", "cv", "cta"], contact: ["head", "form"] };
+  const PAGE_SECS = { home: ["hero", "work", "services", "process", "about", "cta"], portfolio: ["head", "cv", "grid", "cta"], contact: ["head", "form"] };
   const CONTACT_LABEL = { email: "ელ-ფოსტა", phone: "ტელეფონი", whatsapp: "WhatsApp" };
   const fmtTime = s => s >= 60 ? `${Math.floor(s / 60)} წთ ${s % 60} წმ` : `${s} წმ`;
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;

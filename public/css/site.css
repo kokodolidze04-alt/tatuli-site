@@ -716,13 +716,17 @@ body { position: relative; isolation: isolate; }
 .foot-cookie { font-size: .85rem; }
 
 /* ---------- CV on the portfolio page ---------- */
-.page-head .cv-dl { margin-top: 24px; }
 .cv-dl { gap: 10px; }
 .cv-dl svg { flex: none; }
-.cv { padding-block: 90px 20px; border-top: 1.5px solid var(--line); margin-top: 70px; }
-.cv .sec-head { margin-bottom: 36px; }
-.cv .sec-head .lead { max-width: 62ch; }
-.cv .sec-head .btn { flex: none; }
+.cv { padding-block: 10px 80px; }
+.cv-top { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 56px; align-items: center; margin-bottom: 40px; }
+.cv-top.no-photo { grid-template-columns: 1fr; }
+.cv-photo { aspect-ratio: 4/5; border-radius: var(--r-lg); overflow: hidden; background: var(--paper-2); border: 1.5px solid var(--line); }
+.cv-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; display: block; }
+.cv-intro .lead { margin-top: 16px; max-width: 62ch; }
+.cv-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.pf-marquee { margin: 0 0 70px; }
+#videos { scroll-margin-top: 90px; }
 .cv-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 48px; }
 .cv-stat { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 22px 22px 20px; display: grid; gap: 6px; align-content: start; }
 .cv-stat b { font-family: var(--display); font-variation-settings: "wdth" 72; font-weight: 800; font-size: clamp(2rem, 3.4vw, 2.8rem); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -757,11 +761,19 @@ body { position: relative; isolation: isolate; }
 @media (max-width: 960px) {
   .cv-stats { grid-template-columns: repeat(2, 1fr); }
   .cv-grid { grid-template-columns: 1fr; gap: 28px; }
+  .cv-top { grid-template-columns: 220px minmax(0, 1fr); gap: 32px; }
 }
 @media (max-width: 720px) {
-  .cv { padding-block: 56px 10px; margin-top: 48px; }
+  .cv { padding-block: 0 48px; }
   .cv-stats { gap: 10px; margin-bottom: 32px; }
   .cv-stat { padding: 16px; border-radius: 16px; }
   .cv-job, .cv-card { padding: 18px; border-radius: 16px; }
-  .page-head .cv-dl { margin-top: 16px; }
+  .cv-top { grid-template-columns: 96px 1fr; gap: 16px 18px; align-items: center; margin-bottom: 28px; }
+  .cv-intro { display: contents; }
+  .cv-intro .lead, .cv-actions { grid-column: 1 / -1; }
+  .cv-intro .lead { margin-top: 0; }
+  .cv-photo { border-radius: 16px; }
+  .cv-actions { margin-top: 18px; }
+  .cv-actions .btn { flex: 1 1 auto; }
+  .pf-marquee { margin-bottom: 32px; }
 }
