@@ -193,6 +193,8 @@
   const ICON = {
     soundOn: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
     soundOff: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+    moon: '<svg class="i-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    sun: '<svg class="i-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
     menu: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   };
 
@@ -205,15 +207,17 @@
         <a class="brand" href="index.html">${esc(t(c.site.name))}</a>
         <nav class="nav" id="site-nav" aria-label="main">
           ${links.map(([h, k, id]) => `<a href="${h}" ${id === page ? 'aria-current="page"' : ""}>${esc(t(ui[k]))}</a>`).join("")}
+          <button class="nav-theme" type="button" data-theme-toggle>${esc(themeLabel(true))}</button>
         </nav>
         <div class="nav-tools">
           <button class="lang-btn" id="lang-btn" type="button" aria-label="Language">
             <span ${state.lang === "ka" ? 'class="on"' : ""}>ქა</span><span ${state.lang === "en" ? 'class="on"' : ""}>EN</span>
           </button>
+          <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="${esc(themeLabel(true))}" title="${esc(themeLabel(true))}">${ICON.moon}${ICON.sun}</button>
           <button class="icon-btn" id="sound-btn" type="button" data-sound="none"
             aria-pressed="${!state.muted}" aria-label="${esc(t(state.muted ? ui.soundOff : ui.soundOn))}"
             title="${esc(t(state.muted ? ui.soundOff : ui.soundOn))}">${state.muted ? ICON.soundOff : ICON.soundOn}</button>
-          <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${ICON.menu}</button>
+          <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="${header.classList.contains("menu-open")}" aria-controls="site-nav" aria-label="Menu">${ICON.menu}</button>
         </div>`;
       document.getElementById("lang-btn").onclick = () => {
         setLang(state.lang === "ka" ? "en" : "ka");
@@ -225,6 +229,7 @@
         renderChrome(page);
         document.dispatchEvent(new CustomEvent("tm:render"));
       };
+      header.querySelectorAll("[data-theme-toggle]").forEach(b => { b.onclick = () => setTheme(theme() === "dark" ? "light" : "dark", page); });
       const menuBtn = document.getElementById("menu-btn");
       menuBtn.onclick = () => {
         const open = header.classList.toggle("menu-open");
@@ -251,6 +256,26 @@
         </div>`;
     }
   }
+
+  // ---------- light / dark ----------
+  // The inline script in each page's <head> already set data-theme before paint; this keeps it in step.
+  const theme = () => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  function themeLabel(next) {
+    const toDark = theme() !== "dark", ka = state.lang === "ka";
+    if (!next) return "";
+    return toDark ? (ka ? "მუქი რეჟიმი" : "Dark mode") : (ka ? "ღია რეჟიმი" : "Light mode");
+  }
+  function setTheme(v, page) {
+    document.documentElement.dataset.theme = v;
+    localStorage.setItem("tm_theme", v);
+    renderChrome(page);
+  }
+  // follow the system setting until the visitor picks a theme themselves
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    if (localStorage.getItem("tm_theme")) return;
+    document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+    if (state.content) renderChrome(currentPage);
+  });
 
   function applyText(root) {
     (root || document).querySelectorAll("[data-t]").forEach(el => { el.textContent = t(get(el.dataset.t)); });
@@ -416,8 +441,9 @@
       return;
     }
     const s = state.content.settings || {};
-    if (s.accent) document.documentElement.style.setProperty("--accent", s.accent);
-    if (s.accent2) document.documentElement.style.setProperty("--accent-2", s.accent2);
+    // admin colours feed both themes (dark mode softens them in CSS)
+    if (s.accent) document.documentElement.style.setProperty("--brand-accent", s.accent);
+    if (s.accent2) document.documentElement.style.setProperty("--brand-accent-2", s.accent2);
     state.lang = pickLang(s.defaultLang);
     initPixel(s.metaPixelId);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
